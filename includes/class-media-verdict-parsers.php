@@ -144,6 +144,15 @@ class Media_Verdict_Parsers {
 			new Media_Verdict_Parser_Elementor(),
 			new Media_Verdict_Parser_Divi(),
 			new Media_Verdict_Parser_ACF(),
+			new Media_Verdict_Parser_BeaverBuilder(),
+			new Media_Verdict_Parser_Breakdance(),
+			new Media_Verdict_Parser_Bricks(),
+			new Media_Verdict_Parser_FusionBuilder(),
+			new Media_Verdict_Parser_MetaBox(),
+			new Media_Verdict_Parser_Toolset(),
+			new Media_Verdict_Parser_Spectra(),
+			new Media_Verdict_Parser_Kadence(),
+			new Media_Verdict_Parser_SiteOrigin(),
 		);
 
 		$parsers = apply_filters( 'media_verdict_parsers', $parsers );
@@ -1127,5 +1136,646 @@ class Media_Verdict_Parser_ACF extends Media_Verdict_Parser {
 		}
 
 		return count( (array) $post_ids );
+	}
+}
+
+/**
+ * Beaver Builder.
+ *
+ * Storage: postmeta `_fl_builder_data` (PHP serialized). Image nodes carry
+ * `photo_src`, `bg_image_src` (+ medium/responsive variants) and plain `id`
+ * attachment references.
+ */
+class Media_Verdict_Parser_BeaverBuilder extends Media_Verdict_Parser {
+
+	public function id() {
+		return 'beaver-builder';
+	}
+
+	public function label() {
+		return 'Beaver Builder';
+	}
+
+	public function is_available() {
+		global $wpdb;
+		return (bool) $wpdb->get_var( "SELECT 1 FROM {$wpdb->postmeta} WHERE meta_key = '_fl_builder_data' LIMIT 1" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	}
+
+	public function total() {
+		global $wpdb;
+		return (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->postmeta} WHERE meta_key = '_fl_builder_data'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	}
+
+	public function scan_batch( $scanner, $offset, $limit ) {
+		global $wpdb;
+		$rows = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$wpdb->prepare(
+				"SELECT post_id, meta_value FROM {$wpdb->postmeta} WHERE meta_key = '_fl_builder_data' ORDER BY meta_id ASC LIMIT %d OFFSET %d",
+				$limit,
+				$offset
+			)
+		);
+
+		foreach ( (array) $rows as $row ) {
+			$data = maybe_unserialize( $row->meta_value );
+			if ( ! is_array( $data ) && ! is_object( $data ) ) {
+				continue;
+			}
+			$title = get_the_title( (int) $row->post_id );
+			$label = sprintf(
+				/* translators: 1: ID, 2: title */
+				__( 'Beaver Builder: page #%1$d%2$s', 'media-verdict' ),
+				(int) $row->post_id,
+				'' !== $title ? ' «' . $title . '»' : ''
+			);
+			foreach ( $scanner->find_in_mixed( $data ) as $id ) {
+				$scanner->add_evidence( $id, $label, 'high' );
+			}
+		}
+
+		return count( (array) $rows );
+	}
+}
+
+/**
+ * Breakdance builder.
+ *
+ * Storage: postmeta `breakdance_data` (JSON). Generic sweep for attachment
+ * IDs and URLs.
+ */
+class Media_Verdict_Parser_Breakdance extends Media_Verdict_Parser {
+
+	public function id() {
+		return 'breakdance';
+	}
+
+	public function label() {
+		return 'Breakdance';
+	}
+
+	public function is_available() {
+		global $wpdb;
+		return (bool) $wpdb->get_var( "SELECT 1 FROM {$wpdb->postmeta} WHERE meta_key = 'breakdance_data' LIMIT 1" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	}
+
+	public function total() {
+		global $wpdb;
+		return (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->postmeta} WHERE meta_key = 'breakdance_data'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	}
+
+	public function scan_batch( $scanner, $offset, $limit ) {
+		global $wpdb;
+		$rows = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$wpdb->prepare(
+				"SELECT post_id, meta_value FROM {$wpdb->postmeta} WHERE meta_key = 'breakdance_data' ORDER BY meta_id ASC LIMIT %d OFFSET %d",
+				$limit,
+				$offset
+			)
+		);
+
+		foreach ( (array) $rows as $row ) {
+			$data = json_decode( wp_unslash( (string) $row->meta_value ), true );
+			if ( ! is_array( $data ) ) {
+				$data = json_decode( (string) $row->meta_value, true );
+			}
+			if ( ! is_array( $data ) ) {
+				continue;
+			}
+			$title = get_the_title( (int) $row->post_id );
+			$label = sprintf(
+				/* translators: 1: ID, 2: title */
+				__( 'Breakdance: page #%1$d%2$s', 'media-verdict' ),
+				(int) $row->post_id,
+				'' !== $title ? ' «' . $title . '»' : ''
+			);
+			foreach ( $scanner->find_in_mixed( $data ) as $id ) {
+				$scanner->add_evidence( $id, $label, 'high' );
+			}
+		}
+
+		return count( (array) $rows );
+	}
+}
+
+/**
+ * Bricks builder.
+ *
+ * Storage: postmeta `_bricks_page_content_2` (JSON). Generic sweep for
+ * attachment IDs and URLs.
+ */
+class Media_Verdict_Parser_Bricks extends Media_Verdict_Parser {
+
+	public function id() {
+		return 'bricks';
+	}
+
+	public function label() {
+		return 'Bricks';
+	}
+
+	public function is_available() {
+		global $wpdb;
+		return (bool) $wpdb->get_var( "SELECT 1 FROM {$wpdb->postmeta} WHERE meta_key = '_bricks_page_content_2' LIMIT 1" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	}
+
+	public function total() {
+		global $wpdb;
+		return (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->postmeta} WHERE meta_key = '_bricks_page_content_2'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	}
+
+	public function scan_batch( $scanner, $offset, $limit ) {
+		global $wpdb;
+		$rows = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$wpdb->prepare(
+				"SELECT post_id, meta_value FROM {$wpdb->postmeta} WHERE meta_key = '_bricks_page_content_2' ORDER BY meta_id ASC LIMIT %d OFFSET %d",
+				$limit,
+				$offset
+			)
+		);
+
+		foreach ( (array) $rows as $row ) {
+			$data = json_decode( wp_unslash( (string) $row->meta_value ), true );
+			if ( ! is_array( $data ) ) {
+				$data = json_decode( (string) $row->meta_value, true );
+			}
+			if ( ! is_array( $data ) ) {
+				continue;
+			}
+			$title = get_the_title( (int) $row->post_id );
+			$label = sprintf(
+				/* translators: 1: ID, 2: title */
+				__( 'Bricks: page #%1$d%2$s', 'media-verdict' ),
+				(int) $row->post_id,
+				'' !== $title ? ' «' . $title . '»' : ''
+			);
+			foreach ( $scanner->find_in_mixed( $data ) as $id ) {
+				$scanner->add_evidence( $id, $label, 'high' );
+			}
+		}
+
+		return count( (array) $rows );
+	}
+}
+
+/**
+ * Fusion Builder (Avada theme).
+ *
+ * Storage: postmeta `_fusion` (PHP serialized) plus the `fusion_options`
+ * theme options. Image keys like `thumbnail`/`url` are covered by the
+ * generic sweep.
+ */
+class Media_Verdict_Parser_FusionBuilder extends Media_Verdict_Parser {
+
+	public function id() {
+		return 'fusion-builder';
+	}
+
+	public function label() {
+		return 'Fusion Builder';
+	}
+
+	public function is_available() {
+		global $wpdb;
+		if ( get_option( 'fusion_options' ) ) {
+			return true;
+		}
+		return (bool) $wpdb->get_var( "SELECT 1 FROM {$wpdb->postmeta} WHERE meta_key = '_fusion' LIMIT 1" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	}
+
+	public function total() {
+		global $wpdb;
+		$n = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->postmeta} WHERE meta_key = '_fusion'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		return $n + ( get_option( 'fusion_options' ) ? 1 : 0 );
+	}
+
+	public function scan_batch( $scanner, $offset, $limit ) {
+		global $wpdb;
+
+		if ( 0 === $offset && get_option( 'fusion_options' ) ) {
+			foreach ( $scanner->find_in_mixed( get_option( 'fusion_options' ) ) as $id ) {
+				$scanner->add_evidence( $id, __( 'Fusion Builder: theme options', 'media-verdict' ), 'high' );
+			}
+		}
+
+		$rows = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$wpdb->prepare(
+				"SELECT post_id, meta_value FROM {$wpdb->postmeta} WHERE meta_key = '_fusion' ORDER BY meta_id ASC LIMIT %d OFFSET %d",
+				$limit,
+				$offset
+			)
+		);
+
+		foreach ( (array) $rows as $row ) {
+			$data = maybe_unserialize( $row->meta_value );
+			if ( ! is_array( $data ) && ! is_object( $data ) && ! is_string( $data ) ) {
+				continue;
+			}
+			$title = get_the_title( (int) $row->post_id );
+			$label = sprintf(
+				/* translators: 1: ID, 2: title */
+				__( 'Fusion Builder: page #%1$d%2$s', 'media-verdict' ),
+				(int) $row->post_id,
+				'' !== $title ? ' «' . $title . '»' : ''
+			);
+			foreach ( $scanner->find_in_mixed( $data ) as $id ) {
+				$scanner->add_evidence( $id, $label, 'high' );
+			}
+		}
+
+		return count( (array) $rows );
+	}
+}
+
+/**
+ * Meta Box.
+ *
+ * Uses Meta Box's own API (`rwmb_get_value()`) so image/file fields resolve
+ * through Meta Box itself. Falls back to a raw meta sweep when the API is
+ * unavailable.
+ */
+class Media_Verdict_Parser_MetaBox extends Media_Verdict_Parser {
+
+	public function id() {
+		return 'meta-box';
+	}
+
+	public function label() {
+		return 'Meta Box';
+	}
+
+	public function is_available() {
+		return function_exists( 'rwmb_get_value' ) || function_exists( 'rwmb_meta' );
+	}
+
+	public function total() {
+		global $wpdb;
+		return (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->posts} WHERE post_type NOT IN ('attachment','nav_menu_item','custom_css','customize_changeset','oembed_cache') AND post_status NOT IN ('trash','auto-draft')" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	}
+
+	public function scan_batch( $scanner, $offset, $limit ) {
+		global $wpdb;
+		$post_ids = $wpdb->get_col( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$wpdb->prepare(
+				"SELECT ID FROM {$wpdb->posts} WHERE post_type NOT IN ('attachment','nav_menu_item','custom_css','customize_changeset','oembed_cache') AND post_status NOT IN ('trash','auto-draft') ORDER BY ID ASC LIMIT %d OFFSET %d",
+				$limit,
+				$offset
+			)
+		);
+
+		foreach ( (array) $post_ids as $post_id ) {
+			$post_id = (int) $post_id;
+			$found   = false;
+
+			if ( function_exists( 'rwmb_get_object_fields' ) ) {
+				try {
+					$fields = rwmb_get_object_fields( $post_id, 'post' );
+				} catch ( Exception $e ) {
+					$fields = array();
+				}
+				if ( is_array( $fields ) ) {
+					foreach ( $fields as $field ) {
+						if ( ! is_array( $field ) || empty( $field['id'] ) ) {
+							continue;
+						}
+						$type = isset( $field['type'] ) ? $field['type'] : '';
+						if ( false === strpos( $type, 'image' ) && false === strpos( $type, 'file' ) && false === strpos( $type, 'media' ) ) {
+							continue;
+						}
+						try {
+							$value = rwmb_get_value( $field['id'], array( 'object_type' => 'post' ), $post_id );
+						} catch ( Exception $e ) {
+							continue;
+						}
+						$ids = $scanner->find_in_mixed( $value );
+						if ( $ids ) {
+							$found = true;
+							$title = get_the_title( $post_id );
+							$label = sprintf(
+								/* translators: 1: ID, 2: title */
+								__( 'Meta Box: post #%1$d%2$s', 'media-verdict' ),
+								$post_id,
+								'' !== $title ? ' «' . $title . '»' : ''
+							);
+							foreach ( $ids as $id ) {
+								$scanner->add_evidence( $id, $label, 'high' );
+							}
+						}
+					}
+				}
+			}
+
+			if ( ! $found ) {
+				// Fallback: raw meta sweep (the generic postmeta phase also
+				// covers this, but the label keeps the attribution clear).
+				$meta = get_post_meta( $post_id );
+				$ids  = $scanner->find_in_mixed( $meta, 0, false );
+				if ( $ids ) {
+					$title = get_the_title( $post_id );
+					$label = sprintf(
+						/* translators: 1: ID, 2: title */
+						__( 'Meta Box: post #%1$d%2$s', 'media-verdict' ),
+						$post_id,
+						'' !== $title ? ' «' . $title . '»' : ''
+					);
+					foreach ( $ids as $id ) {
+						$scanner->add_evidence( $id, $label, 'medium' );
+					}
+				}
+			}
+		}
+
+		return count( (array) $post_ids );
+	}
+}
+
+/**
+ * Toolset.
+ *
+ * Storage: postmeta with keys starting `wpcf-` (Toolset custom fields).
+ * Image/file fields hold URLs; the generic sweep resolves them.
+ */
+class Media_Verdict_Parser_Toolset extends Media_Verdict_Parser {
+
+	public function id() {
+		return 'toolset';
+	}
+
+	public function label() {
+		return 'Toolset';
+	}
+
+	public function is_available() {
+		global $wpdb;
+		return (bool) $wpdb->get_var( "SELECT 1 FROM {$wpdb->postmeta} WHERE meta_key LIKE 'wpcf-%' LIMIT 1" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	}
+
+	public function total() {
+		global $wpdb;
+		return (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->postmeta} WHERE meta_key LIKE 'wpcf-%'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	}
+
+	public function scan_batch( $scanner, $offset, $limit ) {
+		global $wpdb;
+		$rows = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$wpdb->prepare(
+				"SELECT post_id, meta_key, meta_value FROM {$wpdb->postmeta} WHERE meta_key LIKE 'wpcf-%' ORDER BY meta_id ASC LIMIT %d OFFSET %d",
+				$limit,
+				$offset
+			)
+		);
+
+		foreach ( (array) $rows as $row ) {
+			$ids = $scanner->find_in_mixed( maybe_unserialize( $row->meta_value ) );
+			if ( ! $ids ) {
+				continue;
+			}
+			$title = get_the_title( (int) $row->post_id );
+			$label = sprintf(
+				/* translators: 1: key, 2: ID */
+				__( 'Toolset: %1$s on post #%2$d', 'media-verdict' ),
+				$row->meta_key,
+				(int) $row->post_id
+			);
+			if ( '' !== $title ) {
+				$label .= ' «' . $title . '»';
+			}
+			foreach ( $ids as $id ) {
+				$scanner->add_evidence( $id, $label, 'medium' );
+			}
+		}
+
+		return count( (array) $rows );
+	}
+}
+
+/**
+ * Shared base for Gutenberg-block parsers (Spectra, Kadence).
+ */
+abstract class Media_Verdict_Parser_Blocks extends Media_Verdict_Parser {
+
+	/**
+	 * Block name prefix, e.g. 'uagb/'.
+	 *
+	 * @return string
+	 */
+	abstract protected function block_prefix();
+
+	/**
+	 * Attribute names that may hold attachment IDs or URLs.
+	 *
+	 * @return array
+	 */
+	abstract protected function id_attrs();
+
+	/**
+	 * Attribute names that hold URLs only.
+	 *
+	 * @return array
+	 */
+	abstract protected function url_attrs();
+
+	public function is_available() {
+		global $wpdb;
+		$like = '%' . $wpdb->esc_like( '<!-- wp:' . $this->block_prefix() ) . '%';
+		return (bool) $wpdb->get_var( $wpdb->prepare( "SELECT 1 FROM {$wpdb->posts} WHERE post_content LIKE %s LIMIT 1", $like ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	}
+
+	public function total() {
+		global $wpdb;
+		$like = '%' . $wpdb->esc_like( '<!-- wp:' . $this->block_prefix() ) . '%';
+		return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->posts} WHERE post_content LIKE %s", $like ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	}
+
+	public function scan_batch( $scanner, $offset, $limit ) {
+		global $wpdb;
+		$like  = '%' . $wpdb->esc_like( '<!-- wp:' . $this->block_prefix() ) . '%';
+		$posts = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$wpdb->prepare(
+				"SELECT ID, post_title, post_content FROM {$wpdb->posts} WHERE post_content LIKE %s ORDER BY ID ASC LIMIT %d OFFSET %d",
+				$like,
+				$limit,
+				$offset
+			)
+		);
+
+		foreach ( (array) $posts as $post ) {
+			$blocks = parse_blocks( $post->post_content );
+			$ids    = $this->ids_from_blocks( $scanner, $blocks );
+			if ( ! $ids ) {
+				continue;
+			}
+			$label = sprintf(
+				/* translators: 1: ID, 2: title */
+				__( '%1$s: post #%2$d%3$s', 'media-verdict' ),
+				$this->label(),
+				(int) $post->ID,
+				'' !== $post->post_title ? ' «' . $post->post_title . '»' : ''
+			);
+			foreach ( $ids as $id ) {
+				$scanner->add_evidence( $id, $label, 'high' );
+			}
+		}
+
+		return count( (array) $posts );
+	}
+
+	/**
+	 * Recursively extracts attachment IDs from parsed blocks.
+	 *
+	 * @param Media_Verdict_Scanner $scanner Scanner.
+	 * @param array                 $blocks  Parsed blocks.
+	 * @return array Attachment IDs.
+	 */
+	private function ids_from_blocks( $scanner, array $blocks ) {
+		$found  = array();
+		$prefix = $this->block_prefix();
+		foreach ( $blocks as $block ) {
+			if ( ! is_array( $block ) ) {
+				continue;
+			}
+			$name  = isset( $block['blockName'] ) ? (string) $block['blockName'] : '';
+			$attrs = isset( $block['attrs'] ) && is_array( $block['attrs'] ) ? $block['attrs'] : array();
+			if ( 0 === strpos( $name, $prefix ) ) {
+				foreach ( $this->id_attrs() as $attr ) {
+					if ( isset( $attrs[ $attr ] ) && is_numeric( $attrs[ $attr ] ) ) {
+						$id = $scanner->resolve_id( (int) $attrs[ $attr ] );
+						if ( $id ) {
+							$found[ $id ] = true;
+						}
+					}
+				}
+				foreach ( $this->url_attrs() as $attr ) {
+					if ( ! empty( $attrs[ $attr ] ) && is_string( $attrs[ $attr ] ) ) {
+						$id = $scanner->resolve_url( $attrs[ $attr ] );
+						if ( $id ) {
+							$found[ $id ] = true;
+						}
+					}
+				}
+			}
+			if ( ! empty( $block['innerBlocks'] ) ) {
+				foreach ( $this->ids_from_blocks( $scanner, $block['innerBlocks'] ) as $id ) {
+					$found[ $id ] = true;
+				}
+			}
+		}
+		return array_keys( $found );
+	}
+}
+
+/**
+ * Spectra (Ultimate Addons for Gutenberg).
+ *
+ * Block attrs: `id`, `url`, `urlTablet`, `urlMobile`.
+ */
+class Media_Verdict_Parser_Spectra extends Media_Verdict_Parser_Blocks {
+
+	public function id() {
+		return 'spectra';
+	}
+
+	public function label() {
+		return 'Spectra';
+	}
+
+	protected function block_prefix() {
+		return 'uagb/';
+	}
+
+	protected function id_attrs() {
+		return array( 'id' );
+	}
+
+	protected function url_attrs() {
+		return array( 'url', 'urlTablet', 'urlMobile' );
+	}
+}
+
+/**
+ * Kadence Blocks.
+ *
+ * Block attrs: `bgImgID`, `bgImg`, `lightUrl`, `url`, `thumbUrl`.
+ */
+class Media_Verdict_Parser_Kadence extends Media_Verdict_Parser_Blocks {
+
+	public function id() {
+		return 'kadence';
+	}
+
+	public function label() {
+		return 'Kadence Blocks';
+	}
+
+	protected function block_prefix() {
+		return 'kadence/';
+	}
+
+	protected function id_attrs() {
+		return array( 'bgImgID', 'id' );
+	}
+
+	protected function url_attrs() {
+		return array( 'bgImg', 'lightUrl', 'url', 'thumbUrl' );
+	}
+}
+
+/**
+ * SiteOrigin Page Builder.
+ *
+ * Storage: postmeta `panels_data` (JSON with HTML entities). Media widgets
+ * carry attachment IDs and URLs.
+ */
+class Media_Verdict_Parser_SiteOrigin extends Media_Verdict_Parser {
+
+	public function id() {
+		return 'siteorigin';
+	}
+
+	public function label() {
+		return 'SiteOrigin';
+	}
+
+	public function is_available() {
+		global $wpdb;
+		return (bool) $wpdb->get_var( "SELECT 1 FROM {$wpdb->postmeta} WHERE meta_key = 'panels_data' LIMIT 1" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	}
+
+	public function total() {
+		global $wpdb;
+		return (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->postmeta} WHERE meta_key = 'panels_data'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	}
+
+	public function scan_batch( $scanner, $offset, $limit ) {
+		global $wpdb;
+		$rows = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$wpdb->prepare(
+				"SELECT post_id, meta_value FROM {$wpdb->postmeta} WHERE meta_key = 'panels_data' ORDER BY meta_id ASC LIMIT %d OFFSET %d",
+				$limit,
+				$offset
+			)
+		);
+
+		foreach ( (array) $rows as $row ) {
+			$blob = html_entity_decode( (string) $row->meta_value, ENT_QUOTES, 'UTF-8' );
+			$data = json_decode( $blob, true );
+			if ( ! is_array( $data ) ) {
+				$data = json_decode( wp_unslash( $blob ), true );
+			}
+			if ( ! is_array( $data ) ) {
+				continue;
+			}
+			$title = get_the_title( (int) $row->post_id );
+			$label = sprintf(
+				/* translators: 1: ID, 2: title */
+				__( 'SiteOrigin: page #%1$d%2$s', 'media-verdict' ),
+				(int) $row->post_id,
+				'' !== $title ? ' «' . $title . '»' : ''
+			);
+			foreach ( $scanner->find_in_mixed( $data ) as $id ) {
+				$scanner->add_evidence( $id, $label, 'high' );
+			}
+		}
+
+		return count( (array) $rows );
 	}
 }
