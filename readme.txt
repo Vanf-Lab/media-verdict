@@ -4,7 +4,7 @@ Tags: media, media library, images, unused images, cleanup, optimization, perfor
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 0.4.0
+Stable tag: 0.4.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -38,6 +38,9 @@ WP-CLI: `wp media-verdict scan|list|snapshot|trash|restore|report`.
 2. Scan dashboard: counters, filters and per-file evidence table.
 
 == Changelog ==
+
+= 0.4.1 =
+* New: 12 more usage parsers — Elementor, Divi, ACF, Beaver Builder, Bricks, Breakdance, Fusion Builder (Avada), Meta Box, Toolset, Spectra, Kadence Blocks and SiteOrigin Page Builder. 20 parsers total, all fail-safe (they can only mark files as in use, never as unused).
 
 = 0.4.0 =
 * New: Filesystem scan — walks the uploads directory and flags files with no media library entry (orphans + orphaned derivatives such as thumbnails, retina and WebP whose master is gone). Quarantine zips files into a snapshot first; nothing is deleted outright.

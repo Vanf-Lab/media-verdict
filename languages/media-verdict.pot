@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-10-10T16:31:11+02:00\n"
+"POT-Creation-Date: 2026-10-10T19:35:22+02:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: media-verdict\n"
@@ -524,69 +524,148 @@ msgid "No detected usage: no references found during the scan. This is not a gua
 msgstr ""
 
 #. translators: 1: slide ID, 2: slider name
-#: includes/class-media-verdict-parsers.php:267
+#: includes/class-media-verdict-parsers.php:279
 #, php-format
 msgid "Smart Slider 3: slide #%1$d background \"%2$s\""
 msgstr ""
 
 #. translators: %s: slider alias
-#: includes/class-media-verdict-parsers.php:355
+#: includes/class-media-verdict-parsers.php:367
 #, php-format
 msgid "Revolution Slider: slide of \"%s\""
 msgstr ""
 
 #. translators: %s: slider alias
-#: includes/class-media-verdict-parsers.php:360
+#: includes/class-media-verdict-parsers.php:372
 #, php-format
 msgid "Admin preview (Revolution Slider \"%s\")"
 msgstr ""
 
 #. translators: %s: project name
-#: includes/class-media-verdict-parsers.php:441
+#: includes/class-media-verdict-parsers.php:453
 #, php-format
 msgid "LayerSlider: slide background (project \"%s\")"
 msgstr ""
 
 #. translators: 1: title, 2: ID
-#: includes/class-media-verdict-parsers.php:510
+#: includes/class-media-verdict-parsers.php:522
 #, php-format
 msgid "Master Slider: slide \"%1$s\" (#%2$s)"
 msgstr ""
 
 #. translators: %s: slider ID
-#: includes/class-media-verdict-parsers.php:516
+#: includes/class-media-verdict-parsers.php:528
 #, php-format
 msgid "Master Slider: slide (slider #%s)"
 msgstr ""
 
 #. translators: 1: ID, 2: title
-#: includes/class-media-verdict-parsers.php:624
+#: includes/class-media-verdict-parsers.php:636
 #, php-format
 msgid "Visual Composer: page #%1$d%2$s"
 msgstr ""
 
 #. translators: %d: post ID
-#: includes/class-media-verdict-parsers.php:661
+#: includes/class-media-verdict-parsers.php:673
 #, php-format
 msgid "Visual Composer: page #%d"
 msgstr ""
 
 #. translators: 1: ID, 2: title
-#: includes/class-media-verdict-parsers.php:735
+#: includes/class-media-verdict-parsers.php:747
 #, php-format
 msgid "WPBakery: page #%1$d%2$s"
 msgstr ""
 
 #. translators: 1: ID, 2: title
-#: includes/class-media-verdict-parsers.php:803
+#: includes/class-media-verdict-parsers.php:815
 #, php-format
 msgid "Cornerstone: page #%1$d%2$s"
 msgstr ""
 
 #. translators: 1: ID, 2: title
-#: includes/class-media-verdict-parsers.php:876
+#: includes/class-media-verdict-parsers.php:888
 #, php-format
 msgid "Oxygen: page #%1$d%2$s"
+msgstr ""
+
+#. translators: 1: ID, 2: title
+#: includes/class-media-verdict-parsers.php:962
+#, php-format
+msgid "Elementor: page #%1$d%2$s"
+msgstr ""
+
+#: includes/class-media-verdict-parsers.php:1016
+msgid "Divi: theme options"
+msgstr ""
+
+#. translators: 1: post ID
+#: includes/class-media-verdict-parsers.php:1036
+#, php-format
+msgid "Divi: dynamic content of post #%1$d"
+msgstr ""
+
+#. translators: 1: ID, 2: title
+#: includes/class-media-verdict-parsers.php:1104
+#, php-format
+msgid "ACF: post #%1$d%2$s"
+msgstr ""
+
+#: includes/class-media-verdict-parsers.php:1143
+msgid "ACF: options page"
+msgstr ""
+
+#. translators: 1: ID, 2: title
+#: includes/class-media-verdict-parsers.php:1199
+#, php-format
+msgid "Beaver Builder: page #%1$d%2$s"
+msgstr ""
+
+#. translators: 1: ID, 2: title
+#: includes/class-media-verdict-parsers.php:1259
+#, php-format
+msgid "Breakdance: page #%1$d%2$s"
+msgstr ""
+
+#. translators: 1: ID, 2: title
+#: includes/class-media-verdict-parsers.php:1319
+#, php-format
+msgid "Bricks: page #%1$d%2$s"
+msgstr ""
+
+#: includes/class-media-verdict-parsers.php:1368
+msgid "Fusion Builder: theme options"
+msgstr ""
+
+#. translators: 1: ID, 2: title
+#: includes/class-media-verdict-parsers.php:1388
+#, php-format
+msgid "Fusion Builder: page #%1$d%2$s"
+msgstr ""
+
+#. translators: 1: ID, 2: title
+#: includes/class-media-verdict-parsers.php:1467
+#: includes/class-media-verdict-parsers.php:1488
+#, php-format
+msgid "Meta Box: post #%1$d%2$s"
+msgstr ""
+
+#. translators: 1: key, 2: ID
+#: includes/class-media-verdict-parsers.php:1547
+#, php-format
+msgid "Toolset: %1$s on post #%2$d"
+msgstr ""
+
+#. translators: 1: ID, 2: title
+#: includes/class-media-verdict-parsers.php:1621
+#, php-format
+msgid "%1$s: post #%2$d%3$s"
+msgstr ""
+
+#. translators: 1: ID, 2: title
+#: includes/class-media-verdict-parsers.php:1782
+#, php-format
+msgid "SiteOrigin: page #%1$d%2$s"
 msgstr ""
 
 #. translators: 1: meta key, 2: post label

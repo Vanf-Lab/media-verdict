@@ -3,7 +3,7 @@
  * Plugin Name: Media Verdict
  * Plugin URI: https://wordpress.org/plugins/media-verdict/
  * Description: Fail-safe media library usage detector. Shows which images are in use (green) and which have no detected usage (red) right inside the Media Library, with snapshot-first safe deletion, trash and one-click restore.
- * Version: 0.4.0
+ * Version: 0.4.1
  * Requires at least: 6.4
  * Requires PHP: 8.0
  * Author: Vanf Lab
@@ -16,7 +16,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'MEDIA_VERDICT_VERSION', '0.4.0' );
+define( 'MEDIA_VERDICT_VERSION', '0.4.1' );
 define( 'MEDIA_VERDICT_PLUGIN_FILE', __FILE__ );
 define( 'MEDIA_VERDICT_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'MEDIA_VERDICT_PLUGIN_URL', plugin_dir_url( __FILE__ ) );

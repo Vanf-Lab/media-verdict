@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Media Verdict 0.4.0\n"
+"Project-Id-Version: Media Verdict 0.4.1\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Language: es\n"
@@ -460,3 +460,45 @@ msgstr "https://vanflab.com/"
 
 msgid "https://wordpress.org/plugins/media-verdict/"
 msgstr "https://wordpress.org/plugins/media-verdict/"
+
+msgid "%1$s: post #%2$d%3$s"
+msgstr "%1$s: entrada #%2$d%3$s"
+
+msgid "ACF: options page"
+msgstr "ACF: página de opciones"
+
+msgid "ACF: post #%1$d%2$s"
+msgstr "ACF: entrada #%1$d%2$s"
+
+msgid "Beaver Builder: page #%1$d%2$s"
+msgstr "Beaver Builder: página #%1$d%2$s"
+
+msgid "Breakdance: page #%1$d%2$s"
+msgstr "Breakdance: página #%1$d%2$s"
+
+msgid "Bricks: page #%1$d%2$s"
+msgstr "Bricks: página #%1$d%2$s"
+
+msgid "Divi: dynamic content of post #%1$d"
+msgstr "Divi: contenido dinámico de la entrada #%1$d"
+
+msgid "Divi: theme options"
+msgstr "Divi: opciones del tema"
+
+msgid "Elementor: page #%1$d%2$s"
+msgstr "Elementor: página #%1$d%2$s"
+
+msgid "Fusion Builder: page #%1$d%2$s"
+msgstr "Fusion Builder: página #%1$d%2$s"
+
+msgid "Fusion Builder: theme options"
+msgstr "Fusion Builder: opciones del tema"
+
+msgid "Meta Box: post #%1$d%2$s"
+msgstr "Meta Box: entrada #%1$d%2$s"
+
+msgid "SiteOrigin: page #%1$d%2$s"
+msgstr "SiteOrigin: página #%1$d%2$s"
+
+msgid "Toolset: %1$s on post #%2$d"
+msgstr "Toolset: %1$s en la entrada #%2$d"
