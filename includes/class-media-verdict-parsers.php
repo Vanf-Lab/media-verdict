@@ -1068,19 +1068,27 @@ class Media_Verdict_Parser_ACF extends Media_Verdict_Parser {
 
 	public function is_available() {
 		global $wpdb;
-		return (bool) $wpdb->get_var( "SELECT 1 FROM {$wpdb->postmeta} WHERE meta_key LIKE '\\_field\\_%' ESCAPE '\\' LIMIT 1" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$key_like = $wpdb->esc_like( '_' ) . '%';
+		$val_like = 'field' . $wpdb->esc_like( '_' ) . '%';
+		return (bool) $wpdb->get_var( $wpdb->prepare( "SELECT 1 FROM {$wpdb->postmeta} WHERE meta_key LIKE %s AND meta_value LIKE %s LIMIT 1", $key_like, $val_like ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 	}
 
 	public function total() {
 		global $wpdb;
-		return (int) $wpdb->get_var( "SELECT COUNT(DISTINCT post_id) FROM {$wpdb->postmeta} WHERE meta_key LIKE '\\_field\\_%' ESCAPE '\\'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$key_like = $wpdb->esc_like( '_' ) . '%';
+		$val_like = 'field' . $wpdb->esc_like( '_' ) . '%';
+		return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(DISTINCT post_id) FROM {$wpdb->postmeta} WHERE meta_key LIKE %s AND meta_value LIKE %s", $key_like, $val_like ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 	}
 
 	public function scan_batch( $scanner, $offset, $limit ) {
 		global $wpdb;
+		$key_like = $wpdb->esc_like( '_' ) . '%';
+		$val_like = 'field' . $wpdb->esc_like( '_' ) . '%';
 		$post_ids = $wpdb->get_col( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 			$wpdb->prepare(
-				"SELECT DISTINCT post_id FROM {$wpdb->postmeta} WHERE meta_key LIKE '\\_field\\_%' ESCAPE '\\' ORDER BY post_id ASC LIMIT %d OFFSET %d",
+				"SELECT DISTINCT post_id FROM {$wpdb->postmeta} WHERE meta_key LIKE %s AND meta_value LIKE %s ORDER BY post_id ASC LIMIT %d OFFSET %d",
+				$key_like,
+				$val_like,
 				$limit,
 				$offset
 			)
@@ -1111,8 +1119,10 @@ class Media_Verdict_Parser_ACF extends Media_Verdict_Parser {
 			// Fallback: raw values of ACF-managed keys.
 			$keys = $wpdb->get_col( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 				$wpdb->prepare(
-					"SELECT meta_key FROM {$wpdb->postmeta} WHERE post_id = %d AND meta_key LIKE '\\_field\\_%' ESCAPE '\\'",
-					$post_id
+					"SELECT meta_key FROM {$wpdb->postmeta} WHERE post_id = %d AND meta_key LIKE %s AND meta_value LIKE %s",
+					$post_id,
+					$key_like,
+					$val_like
 				)
 			);
 			foreach ( (array) $keys as $field_key ) {
@@ -1177,8 +1187,10 @@ class Media_Verdict_Parser_BeaverBuilder extends Media_Verdict_Parser {
 		);
 
 		foreach ( (array) $rows as $row ) {
-			$data = maybe_unserialize( $row->meta_value );
-			if ( ! is_array( $data ) && ! is_object( $data ) ) {
+			// find_in_mixed() unwraps serialized/JSON strings itself; pass the
+			// raw value so double-serialized edge cases still resolve.
+			$ids = $scanner->find_in_mixed( $row->meta_value );
+			if ( ! $ids ) {
 				continue;
 			}
 			$title = get_the_title( (int) $row->post_id );
@@ -1188,7 +1200,7 @@ class Media_Verdict_Parser_BeaverBuilder extends Media_Verdict_Parser {
 				(int) $row->post_id,
 				'' !== $title ? ' «' . $title . '»' : ''
 			);
-			foreach ( $scanner->find_in_mixed( $data ) as $id ) {
+			foreach ( $ids as $id ) {
 				$scanner->add_evidence( $id, $label, 'high' );
 			}
 		}
