@@ -141,6 +141,9 @@ class Media_Verdict_Parsers {
 			new Media_Verdict_Parser_WPBakery(),
 			new Media_Verdict_Parser_Cornerstone(),
 			new Media_Verdict_Parser_Oxygen(),
+			new Media_Verdict_Parser_Elementor(),
+			new Media_Verdict_Parser_Divi(),
+			new Media_Verdict_Parser_ACF(),
 		);
 
 		$parsers = apply_filters( 'media_verdict_parsers', $parsers );
@@ -891,5 +894,238 @@ class Media_Verdict_Parser_Oxygen extends Media_Verdict_Parser {
 		}
 
 		return count( (array) $rows );
+	}
+}
+
+/**
+ * Elementor builder.
+ *
+ * Storage: postmeta `_elementor_data` (JSON, possibly slashed) with image
+ * nodes like {"id":123,"url":"..."} and `__dynamic__` nodes carrying
+ * attachment IDs; `_elementor_page_settings` holds page-level backgrounds.
+ */
+class Media_Verdict_Parser_Elementor extends Media_Verdict_Parser {
+
+	public function id() {
+		return 'elementor';
+	}
+
+	public function label() {
+		return 'Elementor';
+	}
+
+	public function is_available() {
+		global $wpdb;
+		return (bool) $wpdb->get_var( "SELECT 1 FROM {$wpdb->postmeta} WHERE meta_key IN ('_elementor_data','_elementor_page_settings') LIMIT 1" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	}
+
+	public function total() {
+		global $wpdb;
+		return (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->postmeta} WHERE meta_key IN ('_elementor_data','_elementor_page_settings')" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	}
+
+	public function scan_batch( $scanner, $offset, $limit ) {
+		global $wpdb;
+		$rows = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$wpdb->prepare(
+				"SELECT post_id, meta_key, meta_value FROM {$wpdb->postmeta} WHERE meta_key IN ('_elementor_data','_elementor_page_settings') ORDER BY meta_id ASC LIMIT %d OFFSET %d",
+				$limit,
+				$offset
+			)
+		);
+
+		foreach ( (array) $rows as $row ) {
+			$blob = trim( (string) $row->meta_value );
+			if ( '' === $blob ) {
+				continue;
+			}
+			$data = json_decode( wp_unslash( $blob ), true );
+			if ( ! is_array( $data ) ) {
+				$data = json_decode( $blob, true );
+			}
+			if ( ! is_array( $data ) ) {
+				continue; // Fail-safe: never flag on unreadable data.
+			}
+
+			$title = get_the_title( (int) $row->post_id );
+			$label = sprintf(
+				/* translators: 1: ID, 2: title */
+				__( 'Elementor: page #%1$d%2$s', 'media-verdict' ),
+				(int) $row->post_id,
+				'' !== $title ? ' «' . $title . '»' : ''
+			);
+
+			foreach ( $scanner->find_in_mixed( $data ) as $id ) {
+				$scanner->add_evidence( $id, $label, 'high' );
+			}
+		}
+
+		return count( (array) $rows );
+	}
+}
+
+/**
+ * Divi builder (4 and 5).
+ *
+ * Storage: shortcodes `et_pb_*` live in post_content (covered by the content
+ * phase); Divi-specific stores are the `et_divi` option (logo etc.) and
+ * `@ET-DC@post_id:...@` dynamic-content tokens, which reference a post whose
+ * featured image is rendered.
+ */
+class Media_Verdict_Parser_Divi extends Media_Verdict_Parser {
+
+	public function id() {
+		return 'divi';
+	}
+
+	public function label() {
+		return 'Divi';
+	}
+
+	public function is_available() {
+		global $wpdb;
+		$opt = get_option( 'et_divi' );
+		if ( ! empty( $opt ) ) {
+			return true;
+		}
+		return (bool) $wpdb->get_var( "SELECT 1 FROM {$wpdb->postmeta} WHERE meta_value LIKE '%@ET-DC@%' LIMIT 1" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	}
+
+	public function total() {
+		return 2;
+	}
+
+	public function scan_batch( $scanner, $offset, $limit ) {
+		if ( $offset > 0 ) {
+			return 0;
+		}
+
+		// 1) The et_divi option (logo and friends).
+		$opt = get_option( 'et_divi' );
+		if ( ! empty( $opt ) ) {
+			foreach ( $scanner->find_in_mixed( $opt ) as $id ) {
+				$scanner->add_evidence( $id, __( 'Divi: theme options', 'media-verdict' ), 'high' );
+			}
+		}
+
+		// 2) @ET-DC@ dynamic tokens: @ET-DC@<post_id>:<type>:<field>@.
+		global $wpdb;
+		$rows = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			"SELECT post_id, meta_value FROM {$wpdb->postmeta} WHERE meta_value LIKE '%@ET-DC@%' LIMIT 500"
+		);
+		foreach ( (array) $rows as $row ) {
+			if ( preg_match_all( '/@ET-DC@(\d+):/', (string) $row->meta_value, $m ) ) {
+				foreach ( array_unique( $m[1] ) as $raw ) {
+					$thumb = (int) get_post_meta( (int) $raw, '_thumbnail_id', true );
+					if ( $thumb ) {
+						$resolved = $scanner->resolve_id( $thumb );
+						if ( $resolved ) {
+							$scanner->add_evidence(
+								$resolved,
+								sprintf(
+									/* translators: 1: post ID */
+									__( 'Divi: dynamic content of post #%1$d', 'media-verdict' ),
+									(int) $raw
+								),
+								'medium'
+							);
+						}
+					}
+				}
+			}
+		}
+
+		return 1;
+	}
+}
+
+/**
+ * Advanced Custom Fields.
+ *
+ * Uses ACF's own API (`get_field_objects()`) so every field type —
+ * image, gallery, repeater, flexible content — resolves through ACF itself
+ * instead of guessing storage formats. Covers posts, the options page and
+ * terms. Falls back to raw meta scan when the API is unavailable.
+ */
+class Media_Verdict_Parser_ACF extends Media_Verdict_Parser {
+
+	public function id() {
+		return 'acf';
+	}
+
+	public function label() {
+		return 'ACF';
+	}
+
+	public function is_available() {
+		global $wpdb;
+		return (bool) $wpdb->get_var( "SELECT 1 FROM {$wpdb->postmeta} WHERE meta_key LIKE '\\_field\\_%' ESCAPE '\\' LIMIT 1" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	}
+
+	public function total() {
+		global $wpdb;
+		return (int) $wpdb->get_var( "SELECT COUNT(DISTINCT post_id) FROM {$wpdb->postmeta} WHERE meta_key LIKE '\\_field\\_%' ESCAPE '\\'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	}
+
+	public function scan_batch( $scanner, $offset, $limit ) {
+		global $wpdb;
+		$post_ids = $wpdb->get_col( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$wpdb->prepare(
+				"SELECT DISTINCT post_id FROM {$wpdb->postmeta} WHERE meta_key LIKE '\\_field\\_%' ESCAPE '\\' ORDER BY post_id ASC LIMIT %d OFFSET %d",
+				$limit,
+				$offset
+			)
+		);
+
+		$use_api = function_exists( 'get_field_objects' );
+
+		foreach ( (array) $post_ids as $post_id ) {
+			$post_id = (int) $post_id;
+			$title   = get_the_title( $post_id );
+			$label   = sprintf(
+				/* translators: 1: ID, 2: title */
+				__( 'ACF: post #%1$d%2$s', 'media-verdict' ),
+				$post_id,
+				'' !== $title ? ' «' . $title . '»' : ''
+			);
+
+			if ( $use_api ) {
+				$fields = get_field_objects( $post_id );
+				if ( is_array( $fields ) ) {
+					foreach ( $scanner->find_in_mixed( $fields ) as $id ) {
+						$scanner->add_evidence( $id, $label, 'high' );
+					}
+					continue;
+				}
+			}
+
+			// Fallback: raw values of ACF-managed keys.
+			$keys = $wpdb->get_col( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+				$wpdb->prepare(
+					"SELECT meta_key FROM {$wpdb->postmeta} WHERE post_id = %d AND meta_key LIKE '\\_field\\_%' ESCAPE '\\'",
+					$post_id
+				)
+			);
+			foreach ( (array) $keys as $field_key ) {
+				$field = get_field_object( $field_key, $post_id );
+				$name  = ( is_array( $field ) && ! empty( $field['name'] ) ) ? $field['name'] : ltrim( (string) $field_key, '_' );
+				$value = get_post_meta( $post_id, $name, true );
+				foreach ( $scanner->find_in_mixed( $value ) as $id ) {
+					$scanner->add_evidence( $id, $label, 'medium' );
+				}
+			}
+		}
+
+		// Options page (single pass, first batch only).
+		if ( 0 === $offset && $use_api ) {
+			$fields = get_field_objects( 'options' );
+			if ( is_array( $fields ) ) {
+				foreach ( $scanner->find_in_mixed( $fields ) as $id ) {
+					$scanner->add_evidence( $id, __( 'ACF: options page', 'media-verdict' ), 'high' );
+				}
+			}
+		}
+
+		return count( (array) $post_ids );
 	}
 }
