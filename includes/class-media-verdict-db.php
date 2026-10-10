@@ -33,6 +33,39 @@ class Media_Verdict_DB {
 	}
 
 	/**
+	 * Filesystem table name (with prefix): every file found under /uploads.
+	 *
+	 * @return string
+	 */
+	public static function files_table() {
+		global $wpdb;
+		return $wpdb->prefix . 'media_verdict_files';
+	}
+
+	/**
+	 * Current DB schema version. Bump when adding tables/columns.
+	 *
+	 * @return int
+	 */
+	public static function db_version() {
+		return 2;
+	}
+
+	/**
+	 * Creates all tables with dbDelta, upgrading when needed.
+	 *
+	 * @return void
+	 */
+	public static function maybe_upgrade() {
+		$installed = (int) get_option( 'media_verdict_db_version', 0 );
+		if ( $installed >= self::db_version() ) {
+			return;
+		}
+		self::create_tables();
+		update_option( 'media_verdict_db_version', self::db_version() );
+	}
+
+	/**
 	 * Creates both tables with dbDelta.
 	 *
 	 * @return void
@@ -66,6 +99,24 @@ class Media_Verdict_DB {
 			created_at DATETIME NOT NULL,
 			PRIMARY KEY (id),
 			KEY action (action)
+		) {$charset};";
+		dbDelta( $sql );
+
+		$files = self::files_table();
+		$sql   = "CREATE TABLE {$files} (
+			id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+			rel_path VARCHAR(512) NOT NULL,
+			file_size BIGINT(20) UNSIGNED NOT NULL DEFAULT 0,
+			mtime BIGINT(20) UNSIGNED NOT NULL DEFAULT 0,
+			sha256 CHAR(64) NULL,
+			attachment_id BIGINT(20) UNSIGNED NULL,
+			status VARCHAR(24) NOT NULL DEFAULT 'unknown',
+			scanned_at DATETIME NULL,
+			PRIMARY KEY (id),
+			UNIQUE KEY rel_path (rel_path(191)),
+			KEY status (status),
+			KEY sha256 (sha256),
+			KEY attachment_id (attachment_id)
 		) {$charset};";
 		dbDelta( $sql );
 	}
@@ -233,5 +284,149 @@ class Media_Verdict_DB {
 		return $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 			$wpdb->prepare( 'SELECT * FROM ' . self::audit_table() . ' ORDER BY id DESC LIMIT %d', (int) $limit ) // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
 		);
+	}
+
+	/**
+	 * Upserts a filesystem file row.
+	 *
+	 * @param string   $rel_path      Path relative to the uploads dir.
+	 * @param int      $size          Bytes.
+	 * @param int      $mtime         Unix mtime.
+	 * @param string   $sha256        SHA-256 hex or ''.
+	 * @param int|null $attachment_id Matching attachment ID or null.
+	 * @param string   $status        'used', 'orphan' or 'orphan_derivative'.
+	 * @return void
+	 */
+	public static function upsert_file( $rel_path, $size, $mtime, $sha256, $attachment_id, $status ) {
+		global $wpdb;
+
+		$allowed = array( 'used', 'orphan', 'orphan_derivative' );
+		if ( ! in_array( $status, $allowed, true ) ) {
+			$status = 'orphan';
+		}
+
+		$wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$wpdb->prepare(
+				'INSERT INTO ' . self::files_table() . ' (rel_path, file_size, mtime, sha256, attachment_id, status, scanned_at)
+				VALUES (%s, %d, %d, %s, %d, %s, %s)
+				ON DUPLICATE KEY UPDATE file_size = VALUES(file_size), mtime = VALUES(mtime), sha256 = VALUES(sha256),
+				attachment_id = VALUES(attachment_id), status = VALUES(status), scanned_at = VALUES(scanned_at)', // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+				substr( (string) $rel_path, 0, 512 ),
+				(int) $size,
+				(int) $mtime,
+				'' === $sha256 ? null : substr( (string) $sha256, 0, 64 ),
+				$attachment_id ? (int) $attachment_id : null,
+				$status,
+				current_time( 'mysql' )
+			)
+		);
+	}
+
+	/**
+	 * Returns filesystem rows, optionally filtered by status.
+	 *
+	 * @param string $status 'used', 'orphan', 'orphan_derivative' or 'all'.
+	 * @param string $search Optional path search.
+	 * @param int    $limit  Limit.
+	 * @param int    $offset Offset.
+	 * @return array
+	 */
+	public static function get_files( $status = 'all', $search = '', $limit = 50, $offset = 0 ) {
+		global $wpdb;
+
+		$table = self::files_table();
+		$where = '1=1';
+		$args  = array();
+
+		if ( in_array( $status, array( 'used', 'orphan', 'orphan_derivative' ), true ) ) {
+			$where .= ' AND status = %s';
+			$args[] = $status;
+		}
+
+		if ( '' !== $search ) {
+			$where .= ' AND rel_path LIKE %s';
+			$args[] = '%' . $wpdb->esc_like( $search ) . '%';
+		}
+
+		$args[] = (int) $limit;
+		$args[] = (int) $offset;
+
+		return $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.NotPrepared
+			$wpdb->prepare( "SELECT * FROM {$table} WHERE {$where} ORDER BY file_size DESC LIMIT %d OFFSET %d", $args )
+		);
+	}
+
+	/**
+	 * Counts filesystem rows by status.
+	 *
+	 * @param string $status 'used', 'orphan', 'orphan_derivative' or 'all'.
+	 * @return int
+	 */
+	public static function count_files( $status = 'all' ) {
+		global $wpdb;
+
+		$table = self::files_table();
+		if ( in_array( $status, array( 'used', 'orphan', 'orphan_derivative' ), true ) ) {
+			return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . $table . ' WHERE status = %s', $status ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.NotPrepared
+		}
+
+		return (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . $table ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	}
+
+	/**
+	 * Sums file sizes for a filesystem status.
+	 *
+	 * @param string $status 'used', 'orphan' or 'orphan_derivative'.
+	 * @return int
+	 */
+	public static function sum_file_sizes( $status ) {
+		global $wpdb;
+
+		return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT SUM(file_size) FROM ' . self::files_table() . ' WHERE status = %s', $status ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.NotPrepared
+	}
+
+	/**
+	 * Returns duplicate groups: sha256 values shared by 2+ files.
+	 *
+	 * @param int $limit Max groups.
+	 * @return array Each: sha256, n, bytes.
+	 */
+	public static function get_duplicate_groups( $limit = 50 ) {
+		global $wpdb;
+
+		$table = self::files_table();
+		return $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$wpdb->prepare(
+				"SELECT sha256, COUNT(*) AS n, SUM(file_size) AS bytes FROM {$table}
+				WHERE sha256 IS NOT NULL AND sha256 != '' AND status != 'orphan_derivative'
+				GROUP BY sha256 HAVING COUNT(*) > 1 ORDER BY bytes DESC LIMIT %d",
+				(int) $limit
+			)
+		);
+	}
+
+	/**
+	 * Returns all files sharing one sha256.
+	 *
+	 * @param string $sha256 SHA-256 hex.
+	 * @return array
+	 */
+	public static function get_duplicate_files( $sha256 ) {
+		global $wpdb;
+
+		return $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.NotPrepared
+			$wpdb->prepare( 'SELECT * FROM ' . self::files_table() . ' WHERE sha256 = %s ORDER BY file_size DESC', substr( (string) $sha256, 0, 64 ) )
+		);
+	}
+
+	/**
+	 * Clears the filesystem table (fresh scan).
+	 *
+	 * @return void
+	 */
+	public static function clear_files() {
+		global $wpdb;
+
+		$wpdb->query( 'TRUNCATE TABLE ' . self::files_table() ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.NotPrepared
 	}
 }

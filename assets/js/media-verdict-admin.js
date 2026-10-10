@@ -153,3 +153,60 @@
 		});
 	});
 })(jQuery);
+
+// ---- Filesystem scan -----------------------------------------------------
+$('#mv-fs-scan-btn').on('click', function () {
+	var $btn = $(this);
+	$btn.prop('disabled', true);
+	$('#mv-fs-scan-progress').show();
+
+	post('media_verdict_fs_scan_start', {}).done(function (res) {
+		if (!res || !res.success) { $btn.prop('disabled', false); return; }
+		var total = res.data.total || 1;
+		runFsBatch(0, total);
+	});
+
+	function runFsBatch(offset, total) {
+		$('#mv-fs-scan-label').text(MediaVerdictAdmin.i18n.scanning + ' ' + offset + ' / ' + total);
+		post('media_verdict_fs_scan_batch', { offset: offset }).done(function (res) {
+			if (!res || !res.success) {
+				$btn.prop('disabled', false);
+				$('#mv-fs-scan-label').text('Error');
+				return;
+			}
+			var d = res.data;
+			if (d.finished) {
+				$('#mv-fs-scan-label').text(MediaVerdictAdmin.i18n.done + ' — ' + d.orphans + ' orphans');
+				setTimeout(function () { location.reload(); }, 800);
+				return;
+			}
+			runFsBatch(d.offset, total);
+		});
+	}
+});
+
+$('#mv-fs-check-all').on('change', function () {
+	$('.mv-fs-check:not(:disabled)').prop('checked', $(this).prop('checked'));
+});
+
+$('#mv-fs-quarantine-btn').on('click', function () {
+	var ids = [];
+	$('.mv-fs-check:checked').each(function () { ids.push(parseInt($(this).val(), 10)); });
+	if (!ids.length) { return; }
+	if (!confirm(MediaVerdictAdmin.i18n.confirmQuarantine)) { return; }
+	post('media_verdict_fs_quarantine', { ids: ids }, $('#mv-fs-result')).done(function () {
+		setTimeout(function () { location.reload(); }, 1200);
+	});
+});
+
+// ---- Duplicates ----------------------------------------------------------
+$(document).on('click', '.mv-dup-resolve-btn', function () {
+	var $btn = $(this);
+	var gi = $btn.data('group');
+	var keepId = parseInt($('input[name="mv-dup-keep-' + gi + '"]:checked').val(), 10);
+	if (!keepId) { return; }
+	if (!confirm(MediaVerdictAdmin.i18n.confirmQuarantine)) { return; }
+	post('media_verdict_duplicates_resolve', { sha256: $btn.data('sha'), keep_id: keepId }, $('#mv-dup-result')).done(function () {
+		setTimeout(function () { location.reload(); }, 1200);
+	});
+});

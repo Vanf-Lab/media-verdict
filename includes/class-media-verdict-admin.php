@@ -39,6 +39,11 @@ class Media_Verdict_Admin {
 		add_action( 'wp_ajax_media_verdict_snapshot_restore', array( __CLASS__, 'ajax_snapshot_restore' ) );
 		add_action( 'wp_ajax_media_verdict_snapshot_delete', array( __CLASS__, 'ajax_snapshot_delete' ) );
 		add_action( 'wp_ajax_media_verdict_prune_snapshots', array( __CLASS__, 'ajax_prune_snapshots' ) );
+		add_action( 'wp_ajax_media_verdict_fs_scan_start', array( __CLASS__, 'ajax_fs_scan_start' ) );
+		add_action( 'wp_ajax_media_verdict_fs_scan_batch', array( __CLASS__, 'ajax_fs_scan_batch' ) );
+		add_action( 'wp_ajax_media_verdict_fs_quarantine', array( __CLASS__, 'ajax_fs_quarantine' ) );
+		add_action( 'wp_ajax_media_verdict_duplicates_resolve', array( __CLASS__, 'ajax_duplicates_resolve' ) );
+		add_action( 'admin_post_media_verdict_export_csv', array( __CLASS__, 'export_csv' ) );
 	}
 
 	/**
@@ -94,6 +99,7 @@ class Media_Verdict_Admin {
 					'done'      => __( 'Scan complete.', 'media-verdict' ),
 					'confirmTrash' => __( 'A snapshot will be created first and the files will go to the WordPress trash (not permanently deleted). Continue?', 'media-verdict' ),
 					'selectFirst'  => __( 'Select at least one attachment.', 'media-verdict' ),
+					'confirmQuarantine' => __( 'Selected files will be zipped into a snapshot first, then removed. You can restore them any time from the Snapshots tab. Continue?', 'media-verdict' ),
 				),
 			)
 		);
@@ -120,6 +126,9 @@ class Media_Verdict_Admin {
 
 		$tabs = array(
 			'dashboard'  => __( 'Dashboard', 'media-verdict' ),
+			'filesystem' => __( 'Filesystem', 'media-verdict' ),
+			'duplicates' => __( 'Duplicates', 'media-verdict' ),
+			'references' => __( 'References', 'media-verdict' ),
 			'snapshots'  => __( 'Snapshots', 'media-verdict' ),
 			'protected'  => __( 'Protected', 'media-verdict' ),
 			'history'    => __( 'History', 'media-verdict' ),
@@ -134,6 +143,15 @@ class Media_Verdict_Admin {
 		echo '</h2>';
 
 		switch ( $tab ) {
+			case 'filesystem':
+				self::render_filesystem();
+				break;
+			case 'duplicates':
+				self::render_duplicates();
+				break;
+			case 'references':
+				self::render_references();
+				break;
 			case 'snapshots':
 				self::render_snapshots();
 				break;
@@ -376,6 +394,160 @@ class Media_Verdict_Admin {
 			echo '<td><button class="button mv-unprotect" data-id="' . esc_attr( $id ) . '">' . esc_html__( 'Unprotect', 'media-verdict' ) . '</button></td></tr>';
 		}
 		echo '</tbody></table><div id="mv-protect-result" style="margin-top:8px"></div>';
+	}
+
+	/**
+	 * Filesystem tab: orphan scan controls + results.
+	 *
+	 * @return void
+	 */
+	private static function render_filesystem() {
+		echo '<h2>' . esc_html__( 'Filesystem scan', 'media-verdict' ) . '</h2>';
+		echo '<p class="description">' . esc_html__( 'Walks the uploads directory and flags files with no media library entry: orphans and orphaned derivatives (thumbnails, retina, WebP whose master is gone). Quarantine moves files into a snapshot first — nothing is deleted outright.', 'media-verdict' ) . '</p>';
+
+		$total   = Media_Verdict_DB::count_files( 'all' );
+		$orphans = Media_Verdict_DB::count_files( 'orphan' );
+		$deriv   = Media_Verdict_DB::count_files( 'orphan_derivative' );
+		$bytes   = Media_Verdict_DB::sum_file_sizes( 'orphan' ) + Media_Verdict_DB::sum_file_sizes( 'orphan_derivative' );
+
+		echo '<div class="mv-cards">';
+		self::card( __( 'Files scanned', 'media-verdict' ), number_format_i18n( $total ), '' );
+		self::card( __( 'Orphans', 'media-verdict' ), number_format_i18n( $orphans ), 'mv-red' );
+		self::card( __( 'Orphaned derivatives', 'media-verdict' ), number_format_i18n( $deriv ), 'mv-red' );
+		self::card( __( 'Recoverable (est.)', 'media-verdict' ), size_format( $bytes ), 'mv-red' );
+		echo '</div>';
+
+		echo '<p><button id="mv-fs-scan-btn" class="button button-primary">' . esc_html__( 'Scan filesystem', 'media-verdict' ) . '</button> ';
+		echo '<span id="mv-fs-scan-progress" style="display:none"><span class="spinner is-active" style="float:none;margin:0 4px 0 0"></span><span id="mv-fs-scan-label"></span></span></p>';
+
+		$search = isset( $_GET['media_verdict_fs_search'] ) ? sanitize_text_field( wp_unslash( $_GET['media_verdict_fs_search'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
+		$paged  = isset( $_GET['media_verdict_fs_paged'] ) ? max( 1, (int) $_GET['media_verdict_fs_paged'] ) : 1; // phpcs:ignore WordPress.Security.NonceVerification
+		$limit  = 50;
+		$rows   = Media_Verdict_DB::get_files( 'all', $search, $limit, ( $paged - 1 ) * $limit );
+		$count  = Media_Verdict_DB::count_files( 'all' );
+
+		echo '<form method="get" style="margin:12px 0">';
+		echo '<input type="hidden" name="page" value="media-verdict" /><input type="hidden" name="tab" value="filesystem" />';
+		echo '<input type="search" name="media_verdict_fs_search" value="' . esc_attr( $search ) . '" placeholder="' . esc_attr__( 'Search…', 'media-verdict' ) . '" /> ';
+		echo '<button class="button">' . esc_html__( 'Filter', 'media-verdict' ) . '</button></form>';
+
+		echo '<table class="wp-list-table widefat fixed striped"><thead><tr>';
+		echo '<th><input type="checkbox" id="mv-fs-check-all" /></th>';
+		echo '<th>' . esc_html__( 'File', 'media-verdict' ) . '</th><th>' . esc_html__( 'Status', 'media-verdict' ) . '</th><th>' . esc_html__( 'Size', 'media-verdict' ) . '</th><th>' . esc_html__( 'Attachment', 'media-verdict' ) . '</th>';
+		echo '</tr></thead><tbody>';
+
+		if ( empty( $rows ) ) {
+			echo '<tr><td colspan="5">' . esc_html__( 'No files scanned yet. Run a filesystem scan to populate the table.', 'media-verdict' ) . '</td></tr>';
+		}
+		foreach ( $rows as $row ) {
+			$status_label = array(
+				'used'              => __( 'In use', 'media-verdict' ),
+				'orphan'            => __( 'Orphan', 'media-verdict' ),
+				'orphan_derivative' => __( 'Orphaned derivative', 'media-verdict' ),
+			);
+			echo '<tr>';
+			echo '<td><input type="checkbox" class="mv-fs-check" value="' . (int) $row->id . '"' . ( 'used' === $row->status ? ' disabled' : '' ) . ' /></td>';
+			echo '<td><code>' . esc_html( $row->rel_path ) . '</code></td>';
+			echo '<td>' . esc_html( isset( $status_label[ $row->status ] ) ? $status_label[ $row->status ] : $row->status ) . '</td>';
+			echo '<td>' . esc_html( size_format( (int) $row->file_size ) ) . '</td>';
+			echo '<td>' . ( $row->attachment_id ? esc_html( '#' . (int) $row->attachment_id ) : '—' ) . '</td>';
+			echo '</tr>';
+		}
+		echo '</tbody></table>';
+		echo '<p><button id="mv-fs-quarantine-btn" class="button button-secondary">' . esc_html__( 'Quarantine selected (snapshot first)', 'media-verdict' ) . '</button> ';
+		echo '<span id="mv-fs-result"></span></p>';
+	}
+
+	/**
+	 * Duplicates tab: groups of byte-identical files.
+	 *
+	 * @return void
+	 */
+	private static function render_duplicates() {
+		echo '<h2>' . esc_html__( 'Duplicate files', 'media-verdict' ) . '</h2>';
+		echo '<p class="description">' . esc_html__( 'Groups of files with identical SHA-256 hashes. Pick the ones to keep per group; the rest go into a snapshot first — nothing is deleted outright.', 'media-verdict' ) . '</p>';
+
+		$groups = Media_Verdict_DB::get_duplicate_groups( 50 );
+		if ( empty( $groups ) ) {
+			echo '<p>' . esc_html__( 'No duplicates found. Run a filesystem scan first — hashing happens during that scan.', 'media-verdict' ) . '</p>';
+			return;
+		}
+
+		foreach ( $groups as $gi => $group ) {
+			$files = Media_Verdict_DB::get_duplicate_files( $group->sha256 );
+			echo '<h3>' . sprintf(
+				/* translators: 1: group number, 2: file count, 3: size */
+				esc_html__( 'Group %1$d — %2$d identical files (%3$s)', 'media-verdict' ),
+				$gi + 1,
+				count( $files ),
+				size_format( (int) $group->bytes )
+			) . '</h3>';
+			echo '<table class="wp-list-table widefat fixed striped"><thead><tr>';
+			echo '<th>' . esc_html__( 'Keep', 'media-verdict' ) . '</th><th>' . esc_html__( 'File', 'media-verdict' ) . '</th><th>' . esc_html__( 'Status', 'media-verdict' ) . '</th><th>' . esc_html__( 'Size', 'media-verdict' ) . '</th>';
+			echo '</tr></thead><tbody>';
+			foreach ( $files as $fi => $file ) {
+				echo '<tr>';
+				echo '<td><input type="radio" name="mv-dup-keep-' . $gi . '" value="' . (int) $file->id . '"' . ( 0 === $fi ? ' checked' : '' ) . ' /></td>';
+				echo '<td><code>' . esc_html( $file->rel_path ) . '</code>' . ( $file->attachment_id ? ' <span class="description">#' . (int) $file->attachment_id . '</span>' : '' ) . '</td>';
+				echo '<td>' . esc_html( $file->status ) . '</td>';
+				echo '<td>' . esc_html( size_format( (int) $file->file_size ) ) . '</td>';
+				echo '</tr>';
+			}
+			echo '</tbody></table>';
+			echo '<p><button class="button button-secondary mv-dup-resolve-btn" data-group="' . $gi . '" data-sha="' . esc_attr( $group->sha256 ) . '">' . esc_html__( 'Snapshot the rest', 'media-verdict' ) . '</button></p>';
+		}
+		echo '<p><span id="mv-dup-result"></span></p>';
+	}
+
+	/**
+	 * References tab: searchable evidence ledger + CSV export.
+	 *
+	 * @return void
+	 */
+	private static function render_references() {
+		echo '<h2>' . esc_html__( 'References ledger', 'media-verdict' ) . '</h2>';
+		echo '<p class="description">' . esc_html__( 'Every usage reference found by the last scan, in one searchable place. Export to CSV for audit trails outside WordPress.', 'media-verdict' ) . '</p>';
+
+		$url = wp_nonce_url( admin_url( 'admin-post.php?action=media_verdict_export_csv' ), 'media_verdict_export_csv' );
+		echo '<p><a class="button button-secondary" href="' . esc_url( $url ) . '">' . esc_html__( 'Export CSV', 'media-verdict' ) . '</a></p>';
+
+		$search = isset( $_GET['media_verdict_ref_search'] ) ? sanitize_text_field( wp_unslash( $_GET['media_verdict_ref_search'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
+		$paged  = isset( $_GET['media_verdict_ref_paged'] ) ? max( 1, (int) $_GET['media_verdict_ref_paged'] ) : 1; // phpcs:ignore WordPress.Security.NonceVerification
+		$limit  = 50;
+
+		echo '<form method="get" style="margin:12px 0">';
+		echo '<input type="hidden" name="page" value="media-verdict" /><input type="hidden" name="tab" value="references" />';
+		echo '<input type="search" name="media_verdict_ref_search" value="' . esc_attr( $search ) . '" placeholder="' . esc_attr__( 'Search…', 'media-verdict' ) . '" /> ';
+		echo '<button class="button">' . esc_html__( 'Filter', 'media-verdict' ) . '</button></form>';
+
+		$rows  = Media_Verdict_DB::get_verdicts( 'all', $search, $limit, ( $paged - 1 ) * $limit );
+		$count = Media_Verdict_DB::count_verdicts( 'all' );
+
+		echo '<table class="wp-list-table widefat fixed striped"><thead><tr>';
+		echo '<th>' . esc_html__( 'Attachment', 'media-verdict' ) . '</th><th>' . esc_html__( 'Verdict', 'media-verdict' ) . '</th><th>' . esc_html__( 'Evidence', 'media-verdict' ) . '</th>';
+		echo '</tr></thead><tbody>';
+
+		if ( empty( $rows ) ) {
+			echo '<tr><td colspan="3">' . esc_html__( 'No results. Run a scan to populate the table.', 'media-verdict' ) . '</td></tr>';
+		}
+		foreach ( $rows as $row ) {
+			echo '<tr>';
+			echo '<td>#' . (int) $row->attachment_id . ' ' . esc_html( $row->post_title ? $row->post_title : basename( (string) $row->attached_file ) ) . '</td>';
+			echo '<td>' . esc_html( 'used' === $row->status ? __( 'In use', 'media-verdict' ) : __( 'No detected usage', 'media-verdict' ) ) . '</td>';
+			echo '<td>' . self::evidence_list_html( $row->evidence ) . '</td>';
+			echo '</tr>';
+		}
+		echo '</tbody></table>';
+
+		$pages = (int) ceil( $count / $limit );
+		if ( $pages > 1 ) {
+			echo '<div class="tablenav"><div class="tablenav-pages">';
+			for ( $p = 1; $p <= $pages; $p++ ) {
+				$u = add_query_arg( array( 'media_verdict_ref_paged' => $p, 'media_verdict_ref_search' => $search ) );
+				echo '<a class="button' . ( $p === $paged ? ' button-primary' : '' ) . '" href="' . esc_url( $u ) . '">' . $p . '</a> ';
+			}
+			echo '</div></div>';
+		}
 	}
 
 	/**
@@ -766,5 +938,183 @@ class Media_Verdict_Admin {
 				),
 			)
 		);
+	}
+
+	/**
+	 * AJAX: start a filesystem scan (clears previous results).
+	 *
+	 * @return void
+	 */
+	public static function ajax_fs_scan_start() {
+		self::guard();
+
+		Media_Verdict_DB::clear_files();
+		$fs = new Media_Verdict_Filesystem();
+		wp_send_json_success( array( 'total' => $fs->count_all() ) );
+	}
+
+	/**
+	 * AJAX: run one filesystem batch.
+	 *
+	 * @return void
+	 */
+	public static function ajax_fs_scan_batch() {
+		self::guard();
+
+		$offset = isset( $_POST['offset'] ) ? max( 0, (int) $_POST['offset'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification
+		$fs     = new Media_Verdict_Filesystem();
+		$result = $fs->scan_batch( $offset );
+
+		wp_send_json_success(
+			array(
+				'finished'    => $result['done'],
+				'offset'      => $result['next_offset'],
+				'processed'   => $result['processed'],
+				'orphans'     => Media_Verdict_DB::count_files( 'orphan' ),
+				'derivatives' => Media_Verdict_DB::count_files( 'orphan_derivative' ),
+			)
+		);
+	}
+
+	/**
+	 * AJAX: quarantine selected filesystem rows (snapshot first).
+	 *
+	 * @return void
+	 */
+	public static function ajax_fs_quarantine() {
+		self::guard();
+
+		$ids = isset( $_POST['ids'] ) ? array_map( 'intval', (array) $_POST['ids'] ) : array(); // phpcs:ignore WordPress.Security.NonceVerification
+		$ids = array_filter( $ids );
+		if ( empty( $ids ) ) {
+			wp_send_json_error( array( 'message' => __( 'No attachments selected.', 'media-verdict' ) ) );
+		}
+
+		global $wpdb;
+		$table = Media_Verdict_DB::files_table();
+		$paths = $wpdb->get_col( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$wpdb->prepare(
+				"SELECT rel_path FROM {$table} WHERE id IN (" . implode( ',', array_fill( 0, count( $ids ), '%d' ) ) . ") AND status IN ('orphan','orphan_derivative')", // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+				$ids
+			)
+		);
+		if ( empty( $paths ) ) {
+			wp_send_json_error( array( 'message' => __( 'All selected items are protected.', 'media-verdict' ) ) );
+		}
+
+		$result = Media_Verdict_Snapshot::quarantine_files( $paths, 'filesystem' );
+		if ( is_wp_error( $result ) ) {
+			wp_send_json_error( array( 'message' => $result->get_error_message() ) );
+		}
+
+		// Drop quarantined rows so the table reflects reality.
+		$wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$wpdb->prepare(
+				"DELETE FROM {$table} WHERE rel_path IN (" . implode( ',', array_fill( 0, count( $paths ), '%s' ) ) . ")", // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+				$paths
+			)
+		);
+
+		wp_send_json_success(
+			array(
+				'message' => sprintf(
+					/* translators: %d: count */
+					__( 'Quarantined %d orphan files.', 'media-verdict' ),
+					$result['count']
+				),
+			)
+		);
+	}
+
+	/**
+	 * AJAX: resolve a duplicate group — snapshot every file except the kept one.
+	 *
+	 * @return void
+	 */
+	public static function ajax_duplicates_resolve() {
+		self::guard();
+
+		$sha256  = isset( $_POST['sha256'] ) ? preg_replace( '/[^a-f0-9]/', '', (string) $_POST['sha256'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
+		$keep_id = isset( $_POST['keep_id'] ) ? (int) $_POST['keep_id'] : 0; // phpcs:ignore WordPress.Security.NonceVerification
+		if ( 64 !== strlen( $sha256 ) || ! $keep_id ) {
+			wp_send_json_error( array( 'message' => __( 'No permission.', 'media-verdict' ) ) );
+		}
+
+		$files = Media_Verdict_DB::get_duplicate_files( $sha256 );
+		$paths = array();
+		foreach ( $files as $file ) {
+			if ( (int) $file->id !== $keep_id ) {
+				$paths[] = $file->rel_path;
+			}
+		}
+		if ( empty( $paths ) ) {
+			wp_send_json_error( array( 'message' => __( 'No attachments selected.', 'media-verdict' ) ) );
+		}
+
+		$result = Media_Verdict_Snapshot::quarantine_files( $paths, 'duplicates' );
+		if ( is_wp_error( $result ) ) {
+			wp_send_json_error( array( 'message' => $result->get_error_message() ) );
+		}
+
+		global $wpdb;
+		$table = Media_Verdict_DB::files_table();
+		$wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$wpdb->prepare(
+				"DELETE FROM {$table} WHERE rel_path IN (" . implode( ',', array_fill( 0, count( $paths ), '%s' ) ) . ")", // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+				$paths
+			)
+		);
+
+		wp_send_json_success(
+			array(
+				'message' => sprintf(
+					/* translators: %d: count */
+					__( 'Quarantined %d orphan files.', 'media-verdict' ),
+					$result['count']
+				),
+			)
+		);
+	}
+
+	/**
+	 * CSV export of the verdicts + evidence ledger.
+	 *
+	 * @return void
+	 */
+	public static function export_csv() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'You do not have permission to view this page.', 'media-verdict' ) );
+		}
+		check_admin_referer( 'media_verdict_export_csv' );
+
+		$rows = Media_Verdict_DB::get_verdicts( 'all', '', 100000, 0 );
+
+		header( 'Content-Type: text/csv; charset=utf-8' );
+		header( 'Content-Disposition: attachment; filename=media-verdict-references.csv' );
+
+		$out = fopen( 'php://output', 'w' ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+		fputcsv( $out, array( 'attachment_id', 'title', 'file', 'verdict', 'size_bytes', 'evidence' ) );
+		foreach ( $rows as $row ) {
+			$evidence = json_decode( (string) $row->evidence, true );
+			$flat     = array();
+			if ( is_array( $evidence ) ) {
+				foreach ( $evidence as $e ) {
+					$flat[] = is_array( $e ) && isset( $e['label'] ) ? $e['label'] : (string) $e;
+				}
+			}
+			fputcsv(
+				$out,
+				array(
+					$row->attachment_id,
+					$row->post_title,
+					$row->attached_file,
+					$row->status,
+					$row->file_size,
+					implode( ' | ', $flat ),
+				)
+			);
+		}
+		fclose( $out ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+		exit;
 	}
 }

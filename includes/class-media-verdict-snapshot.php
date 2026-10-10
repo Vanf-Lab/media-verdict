@@ -373,6 +373,112 @@ class Media_Verdict_Snapshot {
 	}
 
 	/**
+	 * Quarantines raw files (e.g. filesystem orphans with no attachment):
+	 * zips them with a manifest, then deletes the originals. Restorable via
+	 * the normal restore() flow.
+	 *
+	 * @param array  $rel_paths Paths relative to the uploads dir.
+	 * @param string $label     Snapshot label.
+	 * @return array|WP_Error {file, path, count, bytes}
+	 */
+	public static function quarantine_files( array $rel_paths, $label = '' ) {
+		if ( ! self::ensure_snapshot_dir() ) {
+			return new WP_Error( 'media_verdict_snapshot_dir', __( 'Could not create the snapshots directory.', 'media-verdict' ) );
+		}
+
+		if ( ! class_exists( 'ZipArchive' ) ) {
+			return new WP_Error( 'media_verdict_no_zip', __( 'ZipArchive is not available on this server.', 'media-verdict' ) );
+		}
+
+		$upload_dir = wp_upload_dir();
+		$base       = trailingslashit( wp_normalize_path( $upload_dir['basedir'] ) );
+
+		$rel_paths = array_values( array_unique( array_map( function ( $p ) {
+			$p = ltrim( wp_normalize_path( (string) $p ), '/' );
+			return ( '' === $p || strpos( $p, '..' ) !== false ) ? '' : $p;
+		}, $rel_paths ) ) );
+		$rel_paths = array_filter( $rel_paths );
+
+		if ( empty( $rel_paths ) ) {
+			return new WP_Error( 'media_verdict_no_files', __( 'No attachments had files on disk.', 'media-verdict' ) );
+		}
+
+		$stamp = gmdate( 'Ymd-His' );
+		$safe  = $label ? '-' . sanitize_file_name( $label ) : '';
+		$file  = "media-verdict-{$stamp}{$safe}-quarantine.zip";
+		$path  = trailingslashit( MEDIA_VERDICT_SNAPSHOT_DIR ) . $file;
+
+		$zip = new ZipArchive();
+		if ( true !== $zip->open( $path, ZipArchive::CREATE | ZipArchive::OVERWRITE ) ) {
+			return new WP_Error( 'media_verdict_zip_open', __( 'Could not create the ZIP file.', 'media-verdict' ) );
+		}
+
+		$manifest = array(
+			'plugin'  => 'media-verdict',
+			'version' => MEDIA_VERDICT_VERSION,
+			'created' => gmdate( 'c' ),
+			'label'   => $label,
+			'kind'    => 'quarantine',
+			'items'   => array(),
+		);
+
+		$count = 0;
+		$added = array();
+		foreach ( $rel_paths as $n => $rel ) {
+			$abs = $base . $rel;
+			if ( ! is_file( $abs ) || ! is_readable( $abs ) ) {
+				continue;
+			}
+			$zip->addFile( $abs, $rel );
+			$manifest['items'][ 'file-' . $n ] = array(
+				'attachment_id' => 0,
+				'title'         => basename( $rel ),
+				'mime'          => '',
+				'files'         => array(
+					array(
+						'path' => $rel,
+						'md5'  => md5_file( $abs ),
+						'size' => filesize( $abs ),
+					),
+				),
+			);
+			$added[] = $abs;
+			$count++;
+		}
+
+		$zip->addFromString( 'manifest.json', wp_json_encode( $manifest, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES ) );
+		$zip->close();
+
+		if ( 0 === $count ) {
+			@unlink( $path ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged,WordPress.WP.AlternativeFunctions
+			return new WP_Error( 'media_verdict_no_files', __( 'No attachments had files on disk.', 'media-verdict' ) );
+		}
+
+		// Delete originals only after the ZIP is safely closed.
+		foreach ( $added as $abs ) {
+			@unlink( $abs ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged,WordPress.WP.AlternativeFunctions
+		}
+
+		Media_Verdict_DB::audit(
+			'quarantine',
+			array(),
+			$file,
+			sprintf(
+				/* translators: %d: number of files */
+				__( 'Quarantined %d orphan files.', 'media-verdict' ),
+				$count
+			)
+		);
+
+		return array(
+			'file'  => $file,
+			'path'  => $path,
+			'count' => $count,
+			'bytes' => filesize( $path ),
+		);
+	}
+
+	/**
 	 * Deletes a snapshot file.
 	 *
 	 * @param string $file Snapshot file name (basename).

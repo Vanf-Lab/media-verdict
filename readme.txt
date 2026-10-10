@@ -4,7 +4,7 @@ Tags: media, media library, images, unused images, cleanup, optimization, perfor
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 0.3.2
+Stable tag: 0.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -38,6 +38,12 @@ WP-CLI: `wp media-verdict scan|list|snapshot|trash|restore|report`.
 2. Scan dashboard: counters, filters and per-file evidence table.
 
 == Changelog ==
+
+= 0.4.0 =
+* New: Filesystem scan — walks the uploads directory and flags files with no media library entry (orphans + orphaned derivatives such as thumbnails, retina and WebP whose master is gone). Quarantine zips files into a snapshot first; nothing is deleted outright.
+* New: Duplicate detection — SHA-256 hashing during the filesystem scan, with a compare-and-resolve view to keep one file per group and snapshot the rest.
+* New: References ledger — every usage reference from the last scan in one searchable table, with one-click CSV export for audit trails.
+* Plugin header now ships `Plugin URI` and `Author URI` (linked author + plugin name in the plugins list).
 
 = 0.3.2 =
 * Internationalization: all user-facing strings are now English source strings with full Spanish (es_ES) translation shipped in `languages/` (`media-verdict.pot` included for translators). The UI follows the site language automatically — no manual switch needed.

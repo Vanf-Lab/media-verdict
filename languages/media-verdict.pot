@@ -1,374 +1,755 @@
+# Copyright (C) 2026 Vanf Lab
+# This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Media Verdict 0.3.2\n"
+"Project-Id-Version: Media Verdict 0.4.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/media-verdict\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-10-10T16:31:11+02:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: media-verdict\n"
 
-msgid " (+%d more)"
-msgstr ""
-
-msgid "%1$d moved to trash, %2$d failed."
-msgstr ""
-
-msgid "%1$s #%2$d (revision)"
-msgstr ""
-
-msgid "%1$s #%2$d%3$s"
-msgstr ""
-
-msgid "%1$s: %2$d / %3$d"
-msgstr ""
-
-msgid "%d attachments moved to trash. Snapshot: %s"
-msgstr ""
-
-msgid "%d expired snapshots deleted."
-msgstr ""
-
-msgid "0 = keep forever. Expired snapshots can be deleted manually."
-msgstr ""
-
-msgid "WARNING: the media trash is not enabled on this site. The trash flow is blocked until MEDIA_TRASH is enabled."
-msgstr ""
-
-msgid "Action"
-msgstr ""
-
-msgid "Dynamic system asset (possible reference from code)"
-msgstr ""
-
-msgid "Active"
-msgstr ""
-
-msgid "Attachment"
-msgstr ""
-
-msgid "Attachments unprotected."
-msgstr ""
-
-msgid "Attachments protected."
-msgstr ""
-
-msgid "Attachments"
-msgstr ""
-
-msgid "Settings saved."
-msgstr ""
-
-msgid "Settings"
-msgstr ""
-
-msgid "File"
-msgstr ""
-
-msgid "Search…"
-msgstr ""
-
-msgid "Cornerstone: page #%1$d%2$s"
-msgstr ""
-
-msgid "Created"
-msgstr ""
-
-msgid "Create snapshot"
-msgstr ""
-
-msgid "Unprotect"
-msgstr ""
-
-msgid "Details"
-msgstr ""
-
-msgid "Fail-safe media library usage detector: when in doubt, a file is marked as in use. \"No detected usage\" means the scan found no references — it is not a guarantee: no scanner can see dynamic references (hardcoded CSS, JS-built URLs, email templates). Deletion always creates a snapshot first and uses the WordPress trash."
-msgstr ""
-
-msgid "Trash dry-run"
-msgstr ""
-
-msgid "The snapshot manifest is invalid."
-msgstr ""
-
-msgid "The snapshot does not exist."
-msgstr ""
-
-msgid "Elementor: %s"
-msgstr ""
-
-msgid "Delete expired snapshots"
-msgstr ""
-
-msgid "Delete"
-msgstr ""
-
-msgid "In use"
-msgstr ""
-
-msgid "Post"
-msgstr ""
-
-msgid "Scanning…"
-msgstr ""
-
-msgid "Scan"
-msgstr ""
-
-msgid "Scan complete."
-msgstr ""
-
-msgid "Evidence"
-msgstr ""
-
-msgid "Integrity failure while restoring %s."
-msgstr ""
-
-msgid "Date"
-msgstr ""
-
-msgid "Filter"
-msgstr ""
-
-msgid "Builder/slider sources detected on this site. Each parser can only mark images as in use, never condemn them."
-msgstr ""
-
-msgid "%s gallery"
-msgstr ""
-
-msgid "Save"
-msgstr ""
-
-msgid "Action history"
-msgstr ""
-
-msgid "History"
-msgstr ""
-
-msgid "Site icon"
-msgstr ""
-
-msgid "Featured image of %s"
-msgstr ""
-
-msgid "The media trash is not enabled on this site (MEDIA_TRASH is disabled). To use it, add define( 'MEDIA_TRASH', true ); to your wp-config.php. For safety, Media Verdict will not move files to the trash until then."
-msgstr ""
-
-msgid "LayerSlider: slide background (project \"%s\")"
-msgstr ""
-
-msgid "Site logo"
-msgstr ""
-
-msgid "Protected attachments are always marked as in use and never appear as trash candidates."
-msgstr ""
-
-msgid "Master Slider: slide (slider #%s)"
-msgstr ""
-
-msgid "Master Slider: slide \"%1$s\" (#%2$s)"
-msgstr ""
-
+#. Plugin Name of the plugin
+#: media-verdict.php
+#: includes/class-media-verdict-admin.php:57
+#: includes/class-media-verdict-admin.php:58
+#: includes/class-media-verdict-admin.php:124
 msgid "Media Verdict"
 msgstr ""
 
-msgid "Meta %1$s of %2$s"
+#. Plugin URI of the plugin
+#: media-verdict.php
+msgid "https://wordpress.org/plugins/media-verdict/"
 msgstr ""
 
-msgid "Meta %1$s of term \"%2$s\""
+#. Description of the plugin
+#: media-verdict.php
+msgid "Fail-safe media library usage detector. Shows which images are in use (green) and which have no detected usage (red) right inside the Media Library, with snapshot-first safe deletion, trash and one-click restore."
 msgstr ""
 
-msgid "Meta %1$s of user \"%2$s\""
+#. Author of the plugin
+#: media-verdict.php
+msgid "Vanf Lab"
 msgstr ""
 
-msgid "Move to trash (with snapshot)"
+#. Author URI of the plugin
+#: media-verdict.php
+msgid "https://vanflab.com/"
 msgstr ""
 
-msgid "No attachments had files on disk."
+#: includes/class-media-verdict-admin.php:98
+msgid "Scanning…"
 msgstr ""
 
-msgid "Not detected"
+#: includes/class-media-verdict-admin.php:99
+#: includes/class-media-verdict-scanner.php:680
+msgid "Scan complete."
 msgstr ""
 
-msgid "No attachments to back up."
-msgstr ""
-
-msgid "No protected attachments."
-msgstr ""
-
-msgid "Could not open the snapshot."
-msgstr ""
-
-msgid "Could not create the ZIP file."
-msgstr ""
-
-msgid "Could not create the snapshots directory."
-msgstr ""
-
-msgid "Could not delete the snapshot."
-msgstr ""
-
-msgid "You do not have permission to view this page."
-msgstr ""
-
-msgid "Option %s"
-msgstr ""
-
-msgid "Oxygen: page #%1$d%2$s"
-msgstr ""
-
-msgid "Dashboard"
-msgstr ""
-
-msgid "Active parsers"
-msgstr ""
-
-msgid "Theme customizer (%s)"
-msgstr ""
-
-msgid "Elementor template"
-msgstr ""
-
-msgid "Product"
-msgstr ""
-
-msgid "Protect"
-msgstr ""
-
-msgid "Manually protected"
-msgstr ""
-
-msgid "Protected"
-msgstr ""
-
-msgid "Page"
-msgstr ""
-
-msgid "Recoverable (est.)"
-msgstr ""
-
-msgid "Restored %1$d files and %2$d attachments from the snapshot."
-msgstr ""
-
-msgid "Restored %1$d files and %2$d attachments."
-msgstr ""
-
-msgid "Restore"
-msgstr ""
-
-msgid "Snapshot retention (days)"
-msgstr ""
-
-msgid "Revision"
-msgstr ""
-
-msgid "Revolution Slider: slide of \"%s\""
-msgstr ""
-
+#: includes/class-media-verdict-admin.php:100
 msgid "A snapshot will be created first and the files will go to the WordPress trash (not permanently deleted). Continue?"
 msgstr ""
 
-msgid "A snapshot would be created and %d attachments would go to the WordPress trash (recoverable)."
-msgstr ""
-
+#: includes/class-media-verdict-admin.php:101
 msgid "Select at least one attachment."
 msgstr ""
 
-msgid "No recorded actions."
+#: includes/class-media-verdict-admin.php:102
+msgid "Selected files will be zipped into a snapshot first, then removed. You can restore them any time from the Snapshots tab. Continue?"
 msgstr ""
 
-msgid "No attachments selected."
+#: includes/class-media-verdict-admin.php:115
+#: includes/class-media-verdict-admin.php:1086
+msgid "You do not have permission to view this page."
 msgstr ""
 
-msgid "Not scanned"
+#: includes/class-media-verdict-admin.php:125
+msgid "Fail-safe media library usage detector: when in doubt, a file is marked as in use. \"No detected usage\" means the scan found no references — it is not a guarantee: no scanner can see dynamic references (hardcoded CSS, JS-built URLs, email templates). Deletion always creates a snapshot first and uses the WordPress trash."
 msgstr ""
 
-msgid "No recorded evidence."
+#: includes/class-media-verdict-admin.php:128
+msgid "Dashboard"
 msgstr ""
 
-msgid "No permission."
+#: includes/class-media-verdict-admin.php:129
+msgid "Filesystem"
 msgstr ""
 
-msgid "No results. Run a scan to populate the table."
+#: includes/class-media-verdict-admin.php:130
+msgid "Duplicates"
 msgstr ""
 
-msgid "No detected usage"
+#: includes/class-media-verdict-admin.php:131
+msgid "References"
 msgstr ""
 
-msgid "No detected usage: no references found during the scan. This is not a guarantee."
-msgstr ""
-
-msgid "Smart Slider 3: slide #%1$d background \"%2$s\""
-msgstr ""
-
-msgid "Snapshot created with %d attachments."
-msgstr ""
-
-msgid "Snapshot created: %1$d attachments in %2$s"
-msgstr ""
-
-msgid "Snapshot manually deleted."
-msgstr ""
-
-msgid "Snapshot deleted."
-msgstr ""
-
-msgid "Snapshot"
-msgstr ""
-
+#: includes/class-media-verdict-admin.php:132
+#: includes/class-media-verdict-admin.php:346
 msgid "Snapshots"
 msgstr ""
 
-msgid "Size"
+#: includes/class-media-verdict-admin.php:133
+#: includes/class-media-verdict-admin.php:382
+msgid "Protected"
 msgstr ""
 
-msgid "No snapshots yet."
+#: includes/class-media-verdict-admin.php:134
+msgid "History"
 msgstr ""
 
-msgid "No scan has been run yet."
+#: includes/class-media-verdict-admin.php:135
+#: includes/class-media-verdict-admin.php:597
+msgid "Settings"
 msgstr ""
 
-msgid "All selected items are protected."
-msgstr ""
-
-msgid "All"
-msgstr ""
-
+#: includes/class-media-verdict-admin.php:185
 msgid "Total"
 msgstr ""
 
-msgid "Usage"
+#: includes/class-media-verdict-admin.php:186
+#: includes/class-media-verdict-admin.php:250
+#: includes/class-media-verdict-admin.php:292
+#: includes/class-media-verdict-admin.php:444
+#: includes/class-media-verdict-admin.php:536
+#: includes/class-media-verdict-library.php:79
+#: includes/class-media-verdict-library.php:210
+msgid "In use"
 msgstr ""
 
-msgid "View details"
+#: includes/class-media-verdict-admin.php:187
+#: includes/class-media-verdict-admin.php:250
+#: includes/class-media-verdict-admin.php:294
+#: includes/class-media-verdict-admin.php:536
+#: includes/class-media-verdict-library.php:80
+#: includes/class-media-verdict-library.php:213
+msgid "No detected usage"
 msgstr ""
 
-msgid "Verdict"
+#: includes/class-media-verdict-admin.php:188
+#: includes/class-media-verdict-admin.php:417
+msgid "Recoverable (est.)"
 msgstr ""
 
-msgid "Verdicts"
-msgstr ""
-
-msgid "Admin preview (Revolution Slider \"%s\")"
-msgstr ""
-
-msgid "Visual Composer: page #%1$d%2$s"
-msgstr ""
-
-msgid "Visual Composer: page #%d"
-msgstr ""
-
-msgid "WPBakery: page #%1$d%2$s"
-msgstr ""
-
-msgid "Widget (%s)"
-msgstr ""
-
-msgid "ZipArchive is not available on this server."
-msgstr ""
-
-msgid "details"
-msgstr ""
-
+#. translators: %s: date
+#: includes/class-media-verdict-admin.php:195
+#, php-format
 msgid "Last scan: %s"
 msgstr ""
 
+#: includes/class-media-verdict-admin.php:199
+msgid "No scan has been run yet."
+msgstr ""
+
+#: includes/class-media-verdict-admin.php:203
+msgid "Scan"
+msgstr ""
+
+#: includes/class-media-verdict-admin.php:245
+msgid "Verdicts"
+msgstr ""
+
+#: includes/class-media-verdict-admin.php:250
+msgid "All"
+msgstr ""
+
+#: includes/class-media-verdict-admin.php:254
+#: includes/class-media-verdict-admin.php:431
+#: includes/class-media-verdict-admin.php:520
+msgid "Search…"
+msgstr ""
+
+#: includes/class-media-verdict-admin.php:256
+#: includes/class-media-verdict-admin.php:432
+#: includes/class-media-verdict-admin.php:521
+msgid "Filter"
+msgstr ""
+
+#: includes/class-media-verdict-admin.php:261
+msgid "Create snapshot"
+msgstr ""
+
+#: includes/class-media-verdict-admin.php:262
+msgid "Trash dry-run"
+msgstr ""
+
+#: includes/class-media-verdict-admin.php:263
+msgid "Move to trash (with snapshot)"
+msgstr ""
+
+#: includes/class-media-verdict-admin.php:264
+msgid "Protect"
+msgstr ""
+
+#: includes/class-media-verdict-admin.php:271
+#: includes/class-media-verdict-admin.php:356
+#: includes/class-media-verdict-admin.php:436
+#: includes/class-media-verdict-admin.php:486
+msgid "File"
+msgstr ""
+
+#: includes/class-media-verdict-admin.php:272
+#: includes/class-media-verdict-admin.php:527
+msgid "Verdict"
+msgstr ""
+
+#: includes/class-media-verdict-admin.php:273
+#: includes/class-media-verdict-admin.php:356
+#: includes/class-media-verdict-admin.php:436
+#: includes/class-media-verdict-admin.php:486
+msgid "Size"
+msgstr ""
+
+#: includes/class-media-verdict-admin.php:274
+#: includes/class-media-verdict-admin.php:527
+#: includes/class-media-verdict-library.php:81
+msgid "Evidence"
+msgstr ""
+
+#: includes/class-media-verdict-admin.php:278
+#: includes/class-media-verdict-admin.php:531
+msgid "No results. Run a scan to populate the table."
+msgstr ""
+
+#: includes/class-media-verdict-admin.php:300
 msgid "—"
+msgstr ""
+
+#: includes/class-media-verdict-admin.php:301
+msgid "details"
+msgstr ""
+
+#: includes/class-media-verdict-admin.php:330
+msgid "No recorded evidence."
+msgstr ""
+
+#: includes/class-media-verdict-admin.php:347
+msgid "Delete expired snapshots"
+msgstr ""
+
+#: includes/class-media-verdict-admin.php:351
+msgid "No snapshots yet."
+msgstr ""
+
+#: includes/class-media-verdict-admin.php:356
+msgid "Created"
+msgstr ""
+
+#: includes/class-media-verdict-admin.php:356
+#: includes/class-media-verdict-admin.php:568
+msgid "Attachments"
+msgstr ""
+
+#: includes/class-media-verdict-admin.php:366
+msgid "Restore"
+msgstr ""
+
+#: includes/class-media-verdict-admin.php:367
+msgid "Delete"
+msgstr ""
+
+#: includes/class-media-verdict-admin.php:383
+msgid "Protected attachments are always marked as in use and never appear as trash candidates."
+msgstr ""
+
+#: includes/class-media-verdict-admin.php:386
+msgid "No protected attachments."
+msgstr ""
+
+#: includes/class-media-verdict-admin.php:390
+#: includes/class-media-verdict-admin.php:436
+#: includes/class-media-verdict-admin.php:527
+#: includes/class-media-verdict-scanner.php:1000
+msgid "Attachment"
+msgstr ""
+
+#: includes/class-media-verdict-admin.php:394
+msgid "Unprotect"
+msgstr ""
+
+#: includes/class-media-verdict-admin.php:405
+msgid "Filesystem scan"
+msgstr ""
+
+#: includes/class-media-verdict-admin.php:406
+msgid "Walks the uploads directory and flags files with no media library entry: orphans and orphaned derivatives (thumbnails, retina, WebP whose master is gone). Quarantine moves files into a snapshot first — nothing is deleted outright."
+msgstr ""
+
+#: includes/class-media-verdict-admin.php:414
+msgid "Files scanned"
+msgstr ""
+
+#: includes/class-media-verdict-admin.php:415
+msgid "Orphans"
+msgstr ""
+
+#: includes/class-media-verdict-admin.php:416
+msgid "Orphaned derivatives"
+msgstr ""
+
+#: includes/class-media-verdict-admin.php:420
+msgid "Scan filesystem"
+msgstr ""
+
+#: includes/class-media-verdict-admin.php:436
+#: includes/class-media-verdict-admin.php:486
+msgid "Status"
+msgstr ""
+
+#: includes/class-media-verdict-admin.php:440
+msgid "No files scanned yet. Run a filesystem scan to populate the table."
+msgstr ""
+
+#: includes/class-media-verdict-admin.php:445
+msgid "Orphan"
+msgstr ""
+
+#: includes/class-media-verdict-admin.php:446
+msgid "Orphaned derivative"
+msgstr ""
+
+#: includes/class-media-verdict-admin.php:457
+msgid "Quarantine selected (snapshot first)"
+msgstr ""
+
+#: includes/class-media-verdict-admin.php:467
+msgid "Duplicate files"
+msgstr ""
+
+#: includes/class-media-verdict-admin.php:468
+msgid "Groups of files with identical SHA-256 hashes. Pick the ones to keep per group; the rest go into a snapshot first — nothing is deleted outright."
+msgstr ""
+
+#: includes/class-media-verdict-admin.php:472
+msgid "No duplicates found. Run a filesystem scan first — hashing happens during that scan."
+msgstr ""
+
+#. translators: 1: group number, 2: file count, 3: size
+#: includes/class-media-verdict-admin.php:480
+#, php-format
+msgid "Group %1$d — %2$d identical files (%3$s)"
+msgstr ""
+
+#: includes/class-media-verdict-admin.php:486
+msgid "Keep"
+msgstr ""
+
+#: includes/class-media-verdict-admin.php:497
+msgid "Snapshot the rest"
+msgstr ""
+
+#: includes/class-media-verdict-admin.php:508
+msgid "References ledger"
+msgstr ""
+
+#: includes/class-media-verdict-admin.php:509
+msgid "Every usage reference found by the last scan, in one searchable place. Export to CSV for audit trails outside WordPress."
+msgstr ""
+
+#: includes/class-media-verdict-admin.php:512
+msgid "Export CSV"
+msgstr ""
+
+#: includes/class-media-verdict-admin.php:559
+msgid "Action history"
+msgstr ""
+
+#: includes/class-media-verdict-admin.php:563
+msgid "No recorded actions."
+msgstr ""
+
+#: includes/class-media-verdict-admin.php:568
+msgid "Date"
+msgstr ""
+
+#: includes/class-media-verdict-admin.php:568
+msgid "Action"
+msgstr ""
+
+#: includes/class-media-verdict-admin.php:568
+msgid "Snapshot"
+msgstr ""
+
+#: includes/class-media-verdict-admin.php:568
+msgid "Details"
+msgstr ""
+
+#: includes/class-media-verdict-admin.php:592
+msgid "Settings saved."
+msgstr ""
+
+#: includes/class-media-verdict-admin.php:601
+msgid "Snapshot retention (days)"
+msgstr ""
+
+#: includes/class-media-verdict-admin.php:603
+msgid "0 = keep forever. Expired snapshots can be deleted manually."
+msgstr ""
+
+#: includes/class-media-verdict-admin.php:605
+msgid "Save"
+msgstr ""
+
+#: includes/class-media-verdict-admin.php:609
+msgid "Active parsers"
+msgstr ""
+
+#: includes/class-media-verdict-admin.php:610
+msgid "Builder/slider sources detected on this site. Each parser can only mark images as in use, never condemn them."
+msgstr ""
+
+#: includes/class-media-verdict-admin.php:619
+msgid "Active"
+msgstr ""
+
+#: includes/class-media-verdict-admin.php:620
+msgid "Not detected"
+msgstr ""
+
+#: includes/class-media-verdict-admin.php:634
+#: includes/class-media-verdict-admin.php:1040
+#: includes/class-media-verdict-library.php:123
+msgid "No permission."
+msgstr ""
+
+#. translators: 1: phase, 2: processed, 3: total
+#: includes/class-media-verdict-admin.php:699
+#, php-format
+msgid "%1$s: %2$d / %3$d"
+msgstr ""
+
+#: includes/class-media-verdict-admin.php:719
+#: includes/class-media-verdict-admin.php:765
+#: includes/class-media-verdict-admin.php:835
+#: includes/class-media-verdict-admin.php:990
+#: includes/class-media-verdict-admin.php:1051
+msgid "No attachments selected."
+msgstr ""
+
+#. translators: %d: count
+#: includes/class-media-verdict-admin.php:746
+#, php-format
+msgid "A snapshot would be created and %d attachments would go to the WordPress trash (recoverable)."
+msgstr ""
+
+#: includes/class-media-verdict-admin.php:749
+msgid "WARNING: the media trash is not enabled on this site. The trash flow is blocked until MEDIA_TRASH is enabled."
+msgstr ""
+
+#: includes/class-media-verdict-admin.php:772
+#: includes/class-media-verdict-admin.php:1002
+msgid "All selected items are protected."
+msgstr ""
+
+#. translators: 1: trashed, 2: failed
+#: includes/class-media-verdict-admin.php:804
+#, php-format
+msgid "%1$d moved to trash, %2$d failed."
+msgstr ""
+
+#. translators: %d: count
+#: includes/class-media-verdict-admin.php:817
+#, php-format
+msgid "%d attachments moved to trash. Snapshot: %s"
+msgstr ""
+
+#. translators: 1: count, 2: file
+#: includes/class-media-verdict-admin.php:848
+#, php-format
+msgid "Snapshot created: %1$d attachments in %2$s"
+msgstr ""
+
+#: includes/class-media-verdict-admin.php:870
+msgid "Attachments protected."
+msgstr ""
+
+#: includes/class-media-verdict-admin.php:873
+msgid "Attachments unprotected."
+msgstr ""
+
+#. translators: 1: files, 2: posts
+#: includes/class-media-verdict-admin.php:899
+#, php-format
+msgid "Restored %1$d files and %2$d attachments."
+msgstr ""
+
+#: includes/class-media-verdict-admin.php:917
+msgid "Snapshot deleted."
+msgstr ""
+
+#: includes/class-media-verdict-admin.php:920
+msgid "Could not delete the snapshot."
+msgstr ""
+
+#. translators: %d: count
+#: includes/class-media-verdict-admin.php:936
+#, php-format
+msgid "%d expired snapshots deleted."
+msgstr ""
+
+#. translators: %d: count
+#. translators: %d: number of files
+#: includes/class-media-verdict-admin.php:1022
+#: includes/class-media-verdict-admin.php:1072
+#: includes/class-media-verdict-snapshot.php:468
+#, php-format
+msgid "Quarantined %d orphan files."
+msgstr ""
+
+#: includes/class-media-verdict-library.php:82
+msgid "View details"
+msgstr ""
+
+#: includes/class-media-verdict-library.php:83
+#: includes/class-media-verdict-library.php:203
+msgid "Not scanned"
+msgstr ""
+
+#. translators: %d: more evidence count
+#: includes/class-media-verdict-library.php:168
+#, php-format
+msgid " (+%d more)"
+msgstr ""
+
+#: includes/class-media-verdict-library.php:183
+msgid "Usage"
+msgstr ""
+
+#: includes/class-media-verdict-library.php:212
+msgid "No detected usage: no references found during the scan. This is not a guarantee."
+msgstr ""
+
+#. translators: 1: slide ID, 2: slider name
+#: includes/class-media-verdict-parsers.php:267
+#, php-format
+msgid "Smart Slider 3: slide #%1$d background \"%2$s\""
+msgstr ""
+
+#. translators: %s: slider alias
+#: includes/class-media-verdict-parsers.php:355
+#, php-format
+msgid "Revolution Slider: slide of \"%s\""
+msgstr ""
+
+#. translators: %s: slider alias
+#: includes/class-media-verdict-parsers.php:360
+#, php-format
+msgid "Admin preview (Revolution Slider \"%s\")"
+msgstr ""
+
+#. translators: %s: project name
+#: includes/class-media-verdict-parsers.php:441
+#, php-format
+msgid "LayerSlider: slide background (project \"%s\")"
+msgstr ""
+
+#. translators: 1: title, 2: ID
+#: includes/class-media-verdict-parsers.php:510
+#, php-format
+msgid "Master Slider: slide \"%1$s\" (#%2$s)"
+msgstr ""
+
+#. translators: %s: slider ID
+#: includes/class-media-verdict-parsers.php:516
+#, php-format
+msgid "Master Slider: slide (slider #%s)"
+msgstr ""
+
+#. translators: 1: ID, 2: title
+#: includes/class-media-verdict-parsers.php:624
+#, php-format
+msgid "Visual Composer: page #%1$d%2$s"
+msgstr ""
+
+#. translators: %d: post ID
+#: includes/class-media-verdict-parsers.php:661
+#, php-format
+msgid "Visual Composer: page #%d"
+msgstr ""
+
+#. translators: 1: ID, 2: title
+#: includes/class-media-verdict-parsers.php:735
+#, php-format
+msgid "WPBakery: page #%1$d%2$s"
+msgstr ""
+
+#. translators: 1: ID, 2: title
+#: includes/class-media-verdict-parsers.php:803
+#, php-format
+msgid "Cornerstone: page #%1$d%2$s"
+msgstr ""
+
+#. translators: 1: ID, 2: title
+#: includes/class-media-verdict-parsers.php:876
+#, php-format
+msgid "Oxygen: page #%1$d%2$s"
+msgstr ""
+
+#. translators: 1: meta key, 2: post label
+#: includes/class-media-verdict-scanner.php:302
+#, php-format
+msgid "Meta %1$s of %2$s"
+msgstr ""
+
+#. translators: %s: post label
+#: includes/class-media-verdict-scanner.php:315
+#, php-format
+msgid "Featured image of %s"
+msgstr ""
+
+#. translators: %s: post label
+#: includes/class-media-verdict-scanner.php:331
+#, php-format
+msgid "%s gallery"
+msgstr ""
+
+#. translators: %s: post label
+#: includes/class-media-verdict-scanner.php:378
+#, php-format
+msgid "Elementor: %s"
+msgstr ""
+
+#. translators: 1: meta key, 2: term name
+#: includes/class-media-verdict-scanner.php:427
+#, php-format
+msgid "Meta %1$s of term \"%2$s\""
+msgstr ""
+
+#. translators: 1: meta key, 2: user login
+#: includes/class-media-verdict-scanner.php:480
+#, php-format
+msgid "Meta %1$s of user \"%2$s\""
+msgstr ""
+
+#: includes/class-media-verdict-scanner.php:537
+msgid "Site logo"
+msgstr ""
+
+#: includes/class-media-verdict-scanner.php:545
+msgid "Site icon"
+msgstr ""
+
+#. translators: %s: theme slug
+#: includes/class-media-verdict-scanner.php:553
+#, php-format
+msgid "Theme customizer (%s)"
+msgstr ""
+
+#. translators: %s: option name
+#: includes/class-media-verdict-scanner.php:565
+#, php-format
+msgid "Widget (%s)"
+msgstr ""
+
+#. translators: %s: option name
+#: includes/class-media-verdict-scanner.php:587
+#, php-format
+msgid "Option %s"
+msgstr ""
+
+#: includes/class-media-verdict-scanner.php:659
+msgid "Dynamic system asset (possible reference from code)"
+msgstr ""
+
+#: includes/class-media-verdict-scanner.php:667
+msgid "Manually protected"
+msgstr ""
+
+#: includes/class-media-verdict-scanner.php:997
+msgid "Post"
+msgstr ""
+
+#: includes/class-media-verdict-scanner.php:998
+msgid "Page"
+msgstr ""
+
+#: includes/class-media-verdict-scanner.php:999
+msgid "Product"
+msgstr ""
+
+#: includes/class-media-verdict-scanner.php:1001
+msgid "Elementor template"
+msgstr ""
+
+#. translators: 1: type, 2: ID
+#: includes/class-media-verdict-scanner.php:1010
+#, php-format
+msgid "%1$s #%2$d (revision)"
+msgstr ""
+
+#: includes/class-media-verdict-scanner.php:1011
+msgid "Revision"
+msgstr ""
+
+#. translators: 1: type, 2: ID, 3: title
+#: includes/class-media-verdict-scanner.php:1018
+#, php-format
+msgid "%1$s #%2$d%3$s"
+msgstr ""
+
+#: includes/class-media-verdict-snapshot.php:85
+#: includes/class-media-verdict-snapshot.php:386
+msgid "Could not create the snapshots directory."
+msgstr ""
+
+#: includes/class-media-verdict-snapshot.php:89
+#: includes/class-media-verdict-snapshot.php:390
+msgid "ZipArchive is not available on this server."
+msgstr ""
+
+#: includes/class-media-verdict-snapshot.php:96
+msgid "No attachments to back up."
+msgstr ""
+
+#: includes/class-media-verdict-snapshot.php:109
+#: includes/class-media-verdict-snapshot.php:413
+msgid "Could not create the ZIP file."
+msgstr ""
+
+#: includes/class-media-verdict-snapshot.php:158
+#: includes/class-media-verdict-snapshot.php:403
+#: includes/class-media-verdict-snapshot.php:454
+msgid "No attachments had files on disk."
+msgstr ""
+
+#. translators: %d: number of attachments
+#: includes/class-media-verdict-snapshot.php:167
+#, php-format
+msgid "Snapshot created with %d attachments."
+msgstr ""
+
+#: includes/class-media-verdict-snapshot.php:199
+msgid "The media trash is not enabled on this site (MEDIA_TRASH is disabled). To use it, add define( 'MEDIA_TRASH', true ); to your wp-config.php. For safety, Media Verdict will not move files to the trash until then."
+msgstr ""
+
+#: includes/class-media-verdict-snapshot.php:270
+msgid "The snapshot does not exist."
+msgstr ""
+
+#: includes/class-media-verdict-snapshot.php:275
+msgid "The snapshot manifest is invalid."
+msgstr ""
+
+#: includes/class-media-verdict-snapshot.php:280
+msgid "Could not open the snapshot."
+msgstr ""
+
+#. translators: %s: file path
+#: includes/class-media-verdict-snapshot.php:321
+#, php-format
+msgid "Integrity failure while restoring %s."
+msgstr ""
+
+#. translators: 1: files, 2: posts
+#: includes/class-media-verdict-snapshot.php:363
+#, php-format
+msgid "Restored %1$d files and %2$d attachments from the snapshot."
+msgstr ""
+
+#: includes/class-media-verdict-snapshot.php:495
+msgid "Snapshot manually deleted."
 msgstr ""

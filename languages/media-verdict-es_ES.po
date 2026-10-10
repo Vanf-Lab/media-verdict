@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Media Verdict 0.3.2\n"
+"Project-Id-Version: Media Verdict 0.4.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Language: es\n"
@@ -373,3 +373,90 @@ msgstr "Último escaneo: %s"
 
 msgid "—"
 msgstr "—"
+
+msgid "Duplicate files"
+msgstr "Archivos duplicados"
+
+msgid "Duplicates"
+msgstr "Duplicados"
+
+msgid "Every usage reference found by the last scan, in one searchable place. Export to CSV for audit trails outside WordPress."
+msgstr "Todas las referencias de uso encontradas por el último escaneo, en un solo lugar con búsqueda. Exporte a CSV para auditorías fuera de WordPress."
+
+msgid "Export CSV"
+msgstr "Exportar CSV"
+
+msgid "Fail-safe media library usage detector. Shows which images are in use (green) and which have no detected usage (red) right inside the Media Library, with snapshot-first safe deletion, trash and one-click restore."
+msgstr "Detector de uso de la biblioteca de medios a prueba de fallos. Muestra qué imágenes están en uso (verde) y cuáles no tienen uso detectado (rojo) dentro de la Biblioteca de medios, con borrado seguro con snapshot previo, papelera y restauración en un clic."
+
+msgid "Files scanned"
+msgstr "Archivos escaneados"
+
+msgid "Filesystem scan"
+msgstr "Escaneo del sistema de archivos"
+
+msgid "Filesystem"
+msgstr "Sistema de archivos"
+
+msgid "Group %1$d — %2$d identical files (%3$s)"
+msgstr "Grupo %1$d — %2$d archivos idénticos (%3$s)"
+
+msgid "Groups of files with identical SHA-256 hashes. Pick the ones to keep per group; the rest go into a snapshot first — nothing is deleted outright."
+msgstr "Grupos de archivos con hash SHA-256 idéntico. Elija cuáles conservar por grupo; el resto va a un snapshot primero — nada se borra directamente."
+
+msgid "Keep"
+msgstr "Conservar"
+
+msgid "No duplicates found. Run a filesystem scan first — hashing happens during that scan."
+msgstr "No se encontraron duplicados. Ejecute primero un escaneo del sistema de archivos — el hash se calcula durante ese escaneo."
+
+msgid "No files scanned yet. Run a filesystem scan to populate the table."
+msgstr "Aún no se escanearon archivos. Ejecute un escaneo del sistema de archivos para llenar la tabla."
+
+msgid "Orphan"
+msgstr "Huérfano"
+
+msgid "Orphaned derivative"
+msgstr "Derivado huérfano"
+
+msgid "Orphaned derivatives"
+msgstr "Derivados huérfanos"
+
+msgid "Orphans"
+msgstr "Huérfanos"
+
+msgid "Quarantine selected (snapshot first)"
+msgstr "Poner en cuarentena los seleccionados (con snapshot previo)"
+
+msgid "Quarantined %d orphan files."
+msgstr "Se pusieron en cuarentena %d archivos huérfanos."
+
+msgid "References ledger"
+msgstr "Libro de referencias"
+
+msgid "References"
+msgstr "Referencias"
+
+msgid "Scan filesystem"
+msgstr "Escanear sistema de archivos"
+
+msgid "Selected files will be zipped into a snapshot first, then removed. You can restore them any time from the Snapshots tab. Continue?"
+msgstr "Los archivos seleccionados se comprimirán primero en un snapshot y luego se eliminarán. Puede restaurarlos cuando quiera desde la pestaña Snapshots. ¿Continuar?"
+
+msgid "Snapshot the rest"
+msgstr "El resto al snapshot"
+
+msgid "Status"
+msgstr "Estado"
+
+msgid "Vanf Lab"
+msgstr "Vanf Lab"
+
+msgid "Walks the uploads directory and flags files with no media library entry: orphans and orphaned derivatives (thumbnails, retina, WebP whose master is gone). Quarantine moves files into a snapshot first — nothing is deleted outright."
+msgstr "Recorre el directorio de subidas y marca los archivos sin entrada en la biblioteca de medios: huérfanos y derivados huérfanos (miniaturas, retina y WebP cuyo original ya no existe). La cuarentena mueve los archivos a un snapshot primero — nada se borra directamente."
+
+msgid "https://vanflab.com/"
+msgstr "https://vanflab.com/"
+
+msgid "https://wordpress.org/plugins/media-verdict/"
+msgstr "https://wordpress.org/plugins/media-verdict/"
