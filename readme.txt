@@ -1,6 +1,6 @@
 === Media Verdict ===
 Contributors: guillermo-kafelnikov
-Tags: media, media library, images, unused images, cleanup, optimization, performance, storage, woocommerce, snapshot
+Tags: unused images, media library, woocommerce, images, cleanup
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.0
