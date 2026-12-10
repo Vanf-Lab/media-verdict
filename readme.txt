@@ -2,7 +2,7 @@
 Contributors: guillermo-kafelnikov
 Tags: unused images, media library, woocommerce, images, cleanup
 Requires at least: 6.4
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.0
 Stable tag: 0.4.1
 License: GPLv2 or later
