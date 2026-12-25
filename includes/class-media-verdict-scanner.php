@@ -891,7 +891,12 @@ class Media_Verdict_Scanner {
 		}
 
 		// URLs: absolute, protocol-relative and uploads-relative.
-		if ( preg_match_all( '#(?:https?:)?//[^\s"\'<>()]+|/wp-content/uploads/[^\s"\'<>()]+#i', $text, $m ) ) {
+		// Comma/semicolon/pipe are list separators in meta values (e.g. a
+		// gallery field storing "url1, url2, url3"), never part of an
+		// uploads path — WordPress sanitizes them out of filenames.
+		// Including them glued the separator onto every URL but the last
+		// and silently broke resolution (false "unused" verdicts).
+		if ( preg_match_all( '#(?:https?:)?//[^\s"\'<>()\x2C;|]+|/wp-content/uploads/[^\s"\'<>()\x2C;|]+#i', $text, $m ) ) {
 			foreach ( $m[0] as $url ) {
 				$id = $this->tokens->resolve_url( $url );
 				if ( $id ) {

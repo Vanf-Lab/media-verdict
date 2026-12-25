@@ -49,6 +49,9 @@ class Media_Verdict_Tokens {
 	 */
 	public static function normalize( $url ) {
 		$url = trim( (string) $url );
+		// List separators glued to the end of an extracted URL
+		// ("url1, url2" meta fields) are not part of the path.
+		$url = rtrim( $url, ',;|' );
 		if ( '' === $url ) {
 			return '';
 		}
@@ -61,6 +64,22 @@ class Media_Verdict_Tokens {
 		// Collapse accidental double slashes.
 		$url = preg_replace( '#/{2,}#', '/', $url );
 		return ltrim( $url, '/' );
+	}
+
+	/**
+	 * Path prefix of the uploads base URL (e.g. wp-content/uploads),
+	 * lowercased, no leading/trailing slash. Cached per request.
+	 *
+	 * @return string
+	 */
+	public static function uploads_path_prefix() {
+		static $prefix = null;
+		if ( null === $prefix ) {
+			$uploads = wp_get_upload_dir();
+			$path    = isset( $uploads['baseurl'] ) ? (string) wp_parse_url( $uploads['baseurl'], PHP_URL_PATH ) : '';
+			$prefix  = strtolower( trim( $path, '/' ) );
+		}
+		return $prefix;
 	}
 
 	/**
@@ -97,6 +116,16 @@ class Media_Verdict_Tokens {
 			$norm = self::normalize( $attached_file );
 			if ( '' !== $norm ) {
 				$tokens[ $norm ] = true;
+				// Full uploads path form (wp-content/uploads/2024/08/foto.jpg):
+				// references in content/meta use it, while _wp_attached_file
+				// is relative and the guid may differ (e.g. guid without
+				// -scaled, reference with it). Without this token those
+				// references only resolve via basename, which fails when
+				// another attachment shares the basename (ambiguous).
+				$prefix = self::uploads_path_prefix();
+				if ( '' !== $prefix ) {
+					$tokens[ $prefix . '/' . $norm ] = true;
+				}
 			}
 			// Also register the uploads-relative path without year/month prefix
 			// is not safe (collisions), so we keep the full relative path only.

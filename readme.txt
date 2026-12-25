@@ -4,7 +4,7 @@ Tags: unused images, media library, woocommerce, images, cleanup
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 0.4.1
+Stable tag: 0.4.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -38,6 +38,10 @@ WP-CLI: `wp media-verdict scan|list|snapshot|trash|restore|report`.
 2. Scan dashboard: counters, filters and per-file evidence table.
 
 == Changelog ==
+
+= 0.4.2 =
+* Fixed: false "unused" verdicts for attachments referenced from comma/semicolon/pipe-separated URL lists in meta fields (e.g. custom gallery fields storing "url1, url2, url3"). The URL extractor glued the separator onto every URL but the last, so those references never resolved. Found on a production WooCommerce store where 418 in-use gallery images (611 MB) were wrongly flagged as unused.
+* Fixed: references using the full uploads path (wp-content/uploads/…) to a `-scaled` file whose guid omits the suffix only resolved via basename, failing when another attachment shared that basename. The token index now also registers the full uploads path of every attached file.
 
 = 0.4.1 =
 * New: 12 more usage parsers — Elementor, Divi, ACF, Beaver Builder, Bricks, Breakdance, Fusion Builder (Avada), Meta Box, Toolset, Spectra, Kadence Blocks and SiteOrigin Page Builder. 20 parsers total, all fail-safe (they can only mark files as in use, never as unused).
